@@ -188,10 +188,7 @@ async function render(){
     v.innerHTML = '<div class="card"><b>نسبة الربح %</b><input id="mg" type="number" step="0.1" value="'+(data?data.value:10)+'"><button id="mgs" style="width:100%">حفظ النسبة</button></div><div class="card"><button id="s1" style="width:100%">تحديث الأقسام والمنتجات من المزوّد</button><div style="height:8px"></div><button id="s2" class="gray" style="width:100%">فحص الطلبات الآن</button><div id="sres" class="muted" style="margin-top:8px"></div></div><div class="card"><b>سحب كتالوج المزوّد</b><div class="muted" style="margin:4px 0 8px">يسحب الوصف وحقول الإدخال والتوفر، ويخفي المنتجات اللي حذفها المزوّد. ما بيلمس الأسعار.</div><button id="s3" style="width:100%">اسحب الآن</button><div id="cres" class="muted" style="margin-top:8px"></div></div>';
     $("mgs").onclick = async ()=>{ const {error} = await sb.from("settings").upsert({key:"margin", value:String(+$("mg").value||0)}); if(error) return fail(error); alert("تم الحفظ، بتطبق عند التحديث القادم"); };
     const run = async (job,btn)=>{ btn.disabled = true; $("sres").textContent = "جاري التنفيذ..."; const lim = new Promise(r=>setTimeout(()=>r({error:{message:"انتهى الوقت، تأكد من الاتصال وحاول مرة ثانية"}}),45000)); const {data,error} = await Promise.race([sb.functions.invoke("sync",{body:{job}}), lim]); btn.disabled = false; $("sres").textContent = error ? ("خطأ: "+error.message) : JSON.stringify(data); };
-    $("s1").onclick = async ()=>{ const b=$("s1"); b.disabled=true; const t0=Date.now(); $("sres").textContent="بدأ التحديث بالخلفية، بياخد 1-3 دقائق..."; const {data,error} = await sb.functions.invoke("sync",{body:{job:"products"}}); if(error){ b.disabled=false; $("sres").textContent="خطأ: "+error.message; return; }
-      if(!(data && data.started)){ b.disabled=false; $("sres").textContent=JSON.stringify(data); return; }
-      for(let k=0;k<45;k++){ await new Promise(r=>setTimeout(r,6000)); if(!$("sres")) return; const r = await sb.from("settings").select("value").eq("key","sync_report").maybeSingle(); try{ const o = JSON.parse(r.data.value); if(new Date(o.at).getTime() > t0){ b.disabled=false; $("sres").textContent = o.ok ? ("تم ✅ أقسام: "+o.categories+" • منتجات: "+o.products+" • منتجات انخبّت: "+o.hidden_products+" • أقسام انخبّت: "+o.hidden_categories) : ("خطأ: "+o.error); return; } }catch(e){} }
-      b.disabled=false; $("sres").textContent="لسا ما خلص، افتح الصفحة بعد دقيقتين وجرّب تحقق من عدد المنتجات."; }; $("s2").onclick = ()=>run("orders",$("s2"));
+    $("s1").onclick = ()=>run("products",$("s1")); $("s2").onclick = ()=>run("orders",$("s2"));
     const showRep = r=>{ try{ const o = JSON.parse(r); return "آخر سحب: "+new Date(o.at).toLocaleString("ar")+" — عند المزوّد "+o.at_provider+" منتج، تحدّث "+o.updated+"، أُخفي "+o.hidden+"، غير موجود عندك "+o.missing_in_store+(o.complete?"":" (السحب ناقص، ما أُخفي شي)"); }catch(e){ return ""; } };
     sb.from("settings").select("value").eq("key","provider_report").maybeSingle().then(r=>{ if(r.data && $("cres")) $("cres").textContent = showRep(r.data.value); });
     $("s3").onclick = async ()=>{ const b=$("s3"); b.disabled = true; const t0 = Date.now(); $("cres").textContent = "بدأ السحب، بياخد دقيقة تقريباً..."; const {error} = await sb.rpc("admin_provider",{p_action:"desc"}); if(error){ b.disabled=false; $("cres").textContent = "خطأ: "+error.message; return; }
@@ -451,7 +448,7 @@ const bar=document.querySelector(".tabs"), hx=/^#[0-9a-fA-F]{6}$/;
 const mk=(t,n)=>{ const b=document.createElement("button"); b.textContent=n; bar.appendChild(b); b.onclick=()=>{ tabName=t; document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); }; };
 mk("cfg","الموقع"); mk("pm","طرق الدفع");
 const _r=render;
-render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="pm") return pmView(); return _r(); };
+render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="ui") return uiView(); if(tabName==="pm") return pmView(); return _r(); };
 const fld=(id,l,val,ph,ltr)=>'<b>'+l+'</b><input id="'+id+'" value="'+esc(val||"")+'" placeholder="'+ph+'"'+(ltr?' dir="ltr"':'')+'>';
 async function cfgView(){
   const v=$("view"); const {data}=await sb.from("settings").select("value").eq("key","site_config").maybeSingle();
@@ -464,6 +461,25 @@ async function cfgView(){
   const save=async o=>{ const {error}=await sb.from("settings").upsert({key:"site_config",value:JSON.stringify(o)}); if(error) return fail(error); alert("تم الحفظ"); cfgView(); };
   $("cs").onclick=()=>save({main:$("c1").value,main2:$("c2").value,wa_main:$("w1").value.replace(/\D/g,""),wa_second:$("w2").value.replace(/\D/g,""),wa_channel:$("wc").value.trim(),tg_channel:$("tg").value.trim(),ig:$("ig").value.trim()});
   $("cx").onclick=()=>{ if(confirm("استرجاع كل القيم الافتراضية؟")) save({}); };
+}
+
+async function uiView(){
+  const v=$("view"); const {data}=await sb.from("settings").select("value").eq("key","site_ui").maybeSingle();
+  let u={}; try{ u=JSON.parse(data.value)||{}; }catch(e){}
+  const col=(id,l,d)=>'<label class="muted">'+l+'<input type="color" id="'+id+'" value="'+(hx.test(u[id.slice(2)])?u[id.slice(2)]:d)+'" style="height:44px;padding:2px"></label><label class="muted"><input type="checkbox" id="'+id+'_on"'+(hx.test(u[id.slice(2)])?" checked":"")+'> استخدام هاد اللون</label>';
+  const tx=(id,l,ph,rows)=>'<b>'+l+'</b>'+(rows?'<textarea id="'+id+'" rows="'+rows+'" placeholder="'+ph+'" style="width:100%">':'<input id="'+id+'" placeholder="'+ph+'" value="'+esc(u[id.slice(2)]||"")+'">')+(rows?esc(u[id.slice(2)]||"")+'</textarea>':'');
+  const sel=(id,l)=>'<label class="muted">'+l+'<select id="'+id+'"><option value="1"'+(u[id.slice(2)]!=="0"?" selected":"")+'>ظاهر</option><option value="0"'+(u[id.slice(2)]==="0"?" selected":"")+'>مخفي</option></select></label>';
+  v.innerHTML='<div class="card"><b>الألوان (بالوضع الليلي)</b>'+col("u_main","اللون الأساسي","#b3001b")+col("u_main2","اللون الثاني الفاتح","#e01e37")+col("u_bg","لون الخلفية","#050203")+col("u_card","لون البطاقات","#120709")+col("u_text","لون النص","#ffffff")+'</div>'+
+   '<div class="card"><b>النصوص</b>'+tx("u_tagline","سطر ترحيبي تحت السلايدر (اختياري)","مثال: أسرع شحن ألعاب بسوريا")+tx("u_about","نص من نحن (فاضي = الافتراضي)","",5)+tx("u_dep_red","نص التحذير الأحمر بالإيداع","لا تحول قبل إنشاء الفاتورة !!",3)+tx("u_dep_gold","نص الذهبي بالإيداع (سعر الصرف)","",2)+tx("u_dep_n1","ملاحظة الإيداع 1","")+tx("u_dep_n2","ملاحظة الإيداع 2","")+tx("u_mfoot","نص أسفل القائمة","ULTRA STORE © 2026")+'</div>'+
+   '<div class="card"><b>إظهار وإخفاء</b>'+sel("u_slider","السلايدر")+sel("u_social","أزرار التواصل")+sel("u_stats","سطر عدد الطلبات المنفذة")+sel("u_gift_dep","بطاقة كود الهدية بالإيداع")+'</div>'+
+   '<button id="us" style="width:100%">حفظ</button><button class="gray" id="ux" style="width:100%;margin-top:8px">رجوع للافتراضي</button><div class="muted" style="margin-top:8px">التغيير بيبين عند الزبائن بأول فتحة جديدة. فاضي = الافتراضي.</div>';
+  const save=async o=>{ const {error}=await sb.from("settings").upsert({key:"site_ui",value:JSON.stringify(o)}); if(error) return fail(error); alert("تم الحفظ"); uiView(); };
+  $("us").onclick=()=>{ const o={};
+    ["main","main2","bg","card","text"].forEach(k=>{ if($("u_"+k+"_on").checked) o[k]=$("u_"+k).value; });
+    ["tagline","about","dep_red","dep_gold","dep_n1","dep_n2","mfoot"].forEach(k=>{ const t=$("u_"+k).value.trim(); if(t) o[k]=t; });
+    ["slider","social","stats","gift_dep"].forEach(k=>{ if($("u_"+k).value==="0") o[k]="0"; });
+    save(o); };
+  $("ux").onclick=()=>{ if(confirm("استرجاع الافتراضي؟")) save({}); };
 }
 const kopt=k=>'<option value="code"'+(k!=="qr"?" selected":"")+'>كود/رقم</option><option value="qr"'+(k==="qr"?" selected":"")+'>QR</option>';
 async function pmView(){
@@ -486,12 +502,49 @@ nb.onclick=()=>{ tabName="tools"; document.querySelectorAll(".tabs button").forE
 const _r=render; render=async function(){ if(tabName==="tools") return toolsView(); return _r(); };
 const cnt=async(t,f)=>{ let q=sb.from(t).select("id",{count:"exact",head:true}); if(f) q=f(q); const r=await q; return r.count||0; };
 const money=n=>(+n||0).toFixed(2)+" $";
+function maintHTML(c){
+  const e=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  const d=Object.assign({title:"الموقع قيد الصيانة",msg:"عم نحدّث المتجر لنرجعلك أقوى. ثواني ونكون عندك.",eta:"",tag:"ULTRA STORE",icon:"",bg1:"#050203",bg2:"#3a0008",accent:"#e01e37",tcolor:"#ffffff",logo:"1",logo_h:"84",fs:"16",neon:"70",scan:"1",grid:"1",bar:"1",bgimg:"",count:"",count_label:"نرجع بعد",foot:"",btn_text:"",btn_url:"",btn2_text:"",btn2_url:"",btn3_text:"",btn3_url:""},c||{});
+  const clean=v=>v==="-"?"":v;
+  const ac=/^#[0-9a-f]{6}$/i.test(d.accent)?d.accent:"#e01e37";
+  const rgb=[1,3,5].map(k=>parseInt(ac.substr(k,2),16)).join(",");
+  const n=Math.max(0,Math.min(100,+d.neon||0))/100, fs=Math.max(12,Math.min(28,+d.fs||16));
+  const safe=u=>/^(https?:\/\/|tel:|mailto:)/i.test(u)?u:"";
+  const b=(t,u,f)=>t&&safe(u)?'<a class="mb'+(f?' f':'')+'" href="'+e(safe(u))+'" target="_blank" rel="noopener">'+e(t)+'</a>':"";
+  const bg=safe(d.bgimg)&&/^https?:/i.test(d.bgimg)?'url('+e(d.bgimg)+') center/cover,':"";
+  const cd=d.count&&!isNaN(new Date(d.count))?'<div class="cdl">'+e(d.count_label)+'</div><div class="cd" data-end="'+e(new Date(d.count).getTime())+'"><div><b>00</b><small>يوم</small></div><div><b>00</b><small>ساعة</small></div><div><b>00</b><small>دقيقة</small></div><div><b>00</b><small>ثانية</small></div></div>':"";
+  return '<style>'+
+  '.mt{position:absolute;inset:0;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:26px 18px;text-align:center;font-family:Cairo,sans-serif;direction:rtl;background:'+bg+'radial-gradient(circle at 50% 15%,'+e(d.bg2)+','+e(d.bg1)+' 72%);color:'+e(d.tcolor)+'}'+
+  '.mt .fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}'+
+  '.mt .gr{position:absolute;inset:0;background-image:linear-gradient(rgba('+rgb+',.07) 1px,transparent 1px),linear-gradient(90deg,rgba('+rgb+',.07) 1px,transparent 1px);background-size:38px 38px;-webkit-mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%)}'+
+  '.mt .sc{position:absolute;left:0;right:0;top:-140px;height:140px;background:linear-gradient(180deg,transparent,rgba('+rgb+','+(.10+.12*n).toFixed(2)+'),transparent);animation:mts 6s linear infinite}'+
+  '.mt .sc:after{content:"";position:absolute;left:0;right:0;bottom:50%;height:1px;background:rgba('+rgb+','+(.25+.35*n).toFixed(2)+');box-shadow:0 0 '+Math.round(10*n)+'px rgb('+rgb+')}@keyframes mts{to{top:100%}}'+
+  '.mt .in{position:relative;max-width:420px;width:100%;padding:28px 20px 24px;border-radius:26px;background:rgba(0,0,0,.38);border:1px solid rgba('+rgb+','+(.35+.35*n).toFixed(2)+');box-shadow:0 0 '+Math.round(34*n)+'px rgba('+rgb+','+(.45*n).toFixed(2)+'),inset 0 0 '+Math.round(28*n)+'px rgba('+rgb+','+(.12*n).toFixed(2)+');backdrop-filter:blur(6px)}'+
+  '.mt .tg{display:inline-block;padding:5px 14px;border-radius:99px;border:1px solid rgba('+rgb+',.6);color:'+e(ac)+';font:800 12px/1 Cairo,sans-serif;letter-spacing:3px;margin-bottom:16px;text-shadow:0 0 '+Math.round(10*n)+'px '+e(ac)+'}'+
+  '.mt .lg{height:'+Math.max(30,Math.min(200,+d.logo_h||84))+'px;margin:0 auto 14px;display:block;filter:drop-shadow(0 0 '+Math.round(16*n)+'px rgba('+rgb+',.9))}'+
+  '.mt .ic{font-size:54px;line-height:1;margin-bottom:12px}'+
+  '.mt h1{margin:0 0 10px;font-size:'+Math.round(fs*1.65)+'px;font-weight:900;text-shadow:0 0 '+Math.round(18*n)+'px rgba('+rgb+',.85)}'+
+  '.mt p{margin:0 0 16px;line-height:2;font-size:'+fs+'px;opacity:.85;white-space:pre-line}'+
+  '.mt .eta{display:inline-block;padding:8px 16px;border-radius:99px;background:rgba('+rgb+',.14);border:1px solid rgba('+rgb+',.55);color:'+e(ac)+';font-weight:800;font-size:'+Math.max(12,fs-2)+'px;margin-bottom:16px}'+
+  '.mt .cdl{opacity:.7;font-size:13px;margin-bottom:8px}.mt .cd{display:flex;gap:8px;justify-content:center;direction:ltr;margin-bottom:18px}.mt .cd div{min-width:62px;padding:9px 4px;border-radius:14px;background:rgba(0,0,0,.4);border:1px solid rgba('+rgb+',.4)}.mt .cd b{display:block;font:900 22px/1.1 Cairo,sans-serif;color:'+e(ac)+';text-shadow:0 0 '+Math.round(12*n)+'px '+e(ac)+'}.mt .cd small{font-size:11px;opacity:.7}'+
+  '.mt .bl{display:flex;flex-direction:column;gap:10px;margin-top:4px}.mb{display:block;padding:13px;border-radius:14px;border:1px solid rgba('+rgb+',.7);color:'+e(d.tcolor)+';text-decoration:none;font-weight:800}.mb.f{background:'+e(ac)+';box-shadow:0 0 '+Math.round(22*n)+'px rgba('+rgb+',.6)}'+
+  '.mt .bar{height:4px;border-radius:9px;background:rgba('+rgb+',.2);overflow:hidden;margin:20px auto 0;max-width:200px}.mt .bar i{display:block;height:100%;width:40%;background:'+e(ac)+';box-shadow:0 0 10px '+e(ac)+';border-radius:9px;animation:mtb 1.6s ease-in-out infinite}@keyframes mtb{0%{margin-right:-40%}100%{margin-right:100%}}'+
+  '.mt .ft{margin-top:16px;font-size:12px;opacity:.55}</style>'+
+  '<div class="fx">'+(d.grid==="1"?'<div class="gr"></div>':'')+(d.scan==="1"?'<div class="sc"></div>':'')+'</div>'+
+  '<div class="mt"><div class="in">'+(clean(d.tag)?'<div class="tg">'+e(clean(d.tag))+'</div>':'')+(d.logo==="1"?'<img class="lg" src="logo-mark.png" alt="" onerror="this.remove()">':'')+(clean(d.icon)?'<div class="ic">'+e(clean(d.icon))+'</div>':'')+'<h1>'+e(d.title)+'</h1><p>'+e(d.msg)+'</p>'+(d.eta?'<div class="eta">'+e(d.eta)+'</div>':'')+cd+'<div class="bl">'+b(d.btn_text,d.btn_url,1)+b(d.btn2_text,d.btn2_url,0)+b(d.btn3_text,d.btn3_url,0)+'</div>'+(d.bar==="1"?'<div class="bar"><i></i></div>':'')+(d.foot?'<div class="ft">'+e(d.foot)+'</div>':'')+'</div></div>';
+}
+function maintStart(root){
+  clearInterval(window.__mtc);
+  const tick=()=>{ root.querySelectorAll(".cd[data-end]").forEach(el=>{ let s=Math.max(0,Math.floor((+el.dataset.end-Date.now())/1000)); const v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60]; el.querySelectorAll("b").forEach((b,i)=>b.textContent=String(v[i]).padStart(2,"0")); }); };
+  tick(); window.__mtc=setInterval(tick,1000);
+}
+
 async function toolsView(){
   const v=$("view"), d0=new Date(); d0.setHours(0,0,0,0);
   v.innerHTML='<div class="card"><b>إحصائيات سريعة</b><div id="st" class="muted">جاري التحميل...</div></div>'+
    '<div class="card"><b>بحث عن زبون</b><input id="cq" placeholder="الإيميل أو الرقم #" dir="ltr"><button id="cg" style="width:100%">بحث</button><div id="cr"></div></div>'+
    '<div class="card"><b>تصدير (ملف CSV يفتح بإكسل)</b><div class="two"><button class="gray" data-x="profiles">المستخدمون</button><button class="gray" data-x="orders">الطلبات</button></div><button class="gray" data-x="deposits" style="width:100%;margin-top:6px">الإيداعات</button></div>'+
-   '<div class="card"><b>وضع الصيانة</b><select id="mt"><option value="0">مغلق (الموقع شغال)</option><option value="1">مفعّل (الزبائن بيشوفوا رسالة فقط)</option></select><input id="mm" placeholder="رسالة الصيانة"><button id="ms" style="width:100%">حفظ</button><div class="muted">لوحة الأدمن ما بتتأثر.</div></div>';
+      '<div class="card"><b>وضع الصيانة (صفحة كاملة بدل الموقع)</b><select id="mt"><option value="0">مغلق (الموقع شغال)</option><option value="1">مفعّل (الزبائن بيشوفوا صفحة الصيانة فقط)</option></select><div class="muted"><b>النصوص</b></div><input id="m_tag" placeholder="الشارة الصغيرة فوق (اكتب - لإخفائها)"><input id="m_title" placeholder="العنوان"><textarea id="m_msg" rows="3" placeholder="النص" style="width:100%"></textarea><input id="m_eta" placeholder="سطر الوقت: نرجع الساعة 6 مساءً"><input id="m_icon" placeholder="رمز إيموجي اختياري (اكتب - لإخفائه)"><input id="m_foot" placeholder="نص صغير بالأسفل"><div class="muted"><b>العد التنازلي (اختياري)</b></div><input type="datetime-local" id="m_count"><input id="m_countl" placeholder="عنوان العداد: نرجع بعد"><div class="muted"><b>الألوان</b></div><div class="two"><label class="muted">الخلفية 1<input type="color" id="m_bg1"></label><label class="muted">الخلفية 2<input type="color" id="m_bg2"></label></div><div class="two"><label class="muted">لون النيون<input type="color" id="m_ac"></label><label class="muted">لون النص<input type="color" id="m_tc"></label></div><input id="m_bgimg" placeholder="صورة خلفية (رابط https) اختياري" dir="ltr"><div class="muted"><b>الشكل</b></div><label class="muted">حجم الخط (12 - 28)<input type="number" id="m_fs" min="12" max="28" placeholder="16"></label><label class="muted">قوة النيون (0 - 100)<input type="range" id="m_neon" min="0" max="100"></label><label class="muted">حجم الشعار<input type="number" id="m_logoh" min="30" max="200" placeholder="84"></label><select id="m_logo"><option value="1">إظهار الشعار</option><option value="0">إخفاء الشعار</option></select><select id="m_scan"><option value="1">مسح ضوئي خفيف: شغّال</option><option value="0">مسح ضوئي: مطفي</option></select><select id="m_grid"><option value="1">شبكة خلفية: شغّالة</option><option value="0">شبكة خلفية: مطفية</option></select><select id="m_bar"><option value="1">شريط التحميل: ظاهر</option><option value="0">شريط التحميل: مخفي</option></select><div class="muted"><b>الأزرار (اترك فارغ لإخفاء)</b></div><input id="m_b1t" placeholder="نص الزر 1"><input id="m_b1u" placeholder="رابط 1 https://..." dir="ltr"><input id="m_b2t" placeholder="نص الزر 2"><input id="m_b2u" placeholder="رابط 2" dir="ltr"><input id="m_b3t" placeholder="نص الزر 3"><input id="m_b3u" placeholder="رابط 3" dir="ltr"><div id="m_pv" style="position:relative;height:420px;border-radius:14px;overflow:hidden;margin:10px 0;border:1px solid var(--line,#333)"></div><button id="ms" style="width:100%">حفظ</button><div class="muted">لوحة الأدمن ما بتتأثر. لتشوف الموقع وقت الصيانة افتح الرابط مع ?bypass=1</div></div>';
   Promise.all([cnt("profiles"),cnt("orders"),cnt("orders",q=>q.eq("status","pending")),cnt("orders",q=>q.eq("status","done")),cnt("orders",q=>q.gte("created_at",d0.toISOString())),cnt("deposits",q=>q.in("status",["pending","review"])),sb.from("profiles").select("balance").limit(5000)]).then(r=>{
     const tot=(r[6].data||[]).reduce((s,x)=>s+(+x.balance||0),0);
     $("st").innerHTML='المستخدمون: <b>'+r[0]+'</b><br>كل الطلبات: <b>'+r[1]+'</b> (تم: '+r[3]+' | قيد التنفيذ: '+r[2]+')<br>طلبات اليوم: <b>'+r[4]+'</b><br>إيداعات مفتوحة: <b>'+r[5]+'</b><br>مجموع أرصدة الزبائن: <b>'+money(tot)+'</b>';
@@ -512,8 +565,13 @@ async function toolsView(){
     const csv="\ufeff"+[keys.map(cell).join(",")].concat(data.map(r=>keys.map(k=>cell(r[k])).join(","))).join("\r\n");
     const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); a.download=b.dataset.x+"-"+new Date().toISOString().slice(0,10)+".csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   });
-  sb.from("settings").select("key,value").in("key",["maintenance","maintenance_msg"]).then(r=>{ const o={}; (r.data||[]).forEach(x=>o[x.key]=x.value); $("mt").value=o.maintenance==="1"?"1":"0"; $("mm").value=o.maintenance_msg||""; });
-  $("ms").onclick=async()=>{ const {error}=await sb.from("settings").upsert([{key:"maintenance",value:$("mt").value},{key:"maintenance_msg",value:$("mm").value.trim()}]); if(error) return fail(error); alert("تم الحفظ"); };
+  const MF={m_tag:"tag",m_title:"title",m_msg:"msg",m_eta:"eta",m_icon:"icon",m_foot:"foot",m_count:"count",m_countl:"count_label",m_bg1:"bg1",m_bg2:"bg2",m_ac:"accent",m_tc:"tcolor",m_bgimg:"bgimg",m_fs:"fs",m_neon:"neon",m_logoh:"logo_h",m_logo:"logo",m_scan:"scan",m_grid:"grid",m_bar:"bar",m_b1t:"btn_text",m_b1u:"btn_url",m_b2t:"btn2_text",m_b2u:"btn2_url",m_b3t:"btn3_text",m_b3u:"btn3_url"};
+  const DEF={bg1:"#050203",bg2:"#3a0008",accent:"#e01e37",tcolor:"#ffffff",logo:"1",logo_h:"84",fs:"16",neon:"70",scan:"1",grid:"1",bar:"1",tag:"ULTRA STORE",count_label:"نرجع بعد"};
+  const read=()=>{ const c={}; for(const id in MF){ const v=$(id).value; if(v!=="") c[MF[id]]=v; } return c; };
+  const pv=()=>{ $("m_pv").innerHTML=maintHTML(read()); maintStart($("m_pv")); };
+  sb.from("settings").select("key,value").in("key",["maintenance","maint_page","maintenance_msg"]).then(r=>{ const o={}; (r.data||[]).forEach(x=>o[x.key]=x.value); $("mt").value=o.maintenance==="1"?"1":"0"; let c={}; try{ c=JSON.parse(o.maint_page||"{}"); }catch(e){} if(!c.msg&&o.maintenance_msg) c.msg=o.maintenance_msg; c=Object.assign({},DEF,c); for(const id in MF) $(id).value=c[MF[id]]!=null?c[MF[id]]:""; pv(); });
+  for(const id in MF) $(id).addEventListener("input",pv);
+  $("ms").onclick=async()=>{ const {error}=await sb.from("settings").upsert([{key:"maintenance",value:$("mt").value},{key:"maint_page",value:JSON.stringify(read())}]); if(error) return fail(error); alert("تم الحفظ"); };
 }
 /* عدادات على التبويبات */
 async function badges(){
@@ -733,7 +791,7 @@ const G=[
  ["التسعير",[["vip","مستويات الخصم","trend","VIP"],["gift","أكواد الهدايا","gift","أكواد الهدايا"],["rates","العملات","coins","العملات"]]],
  ["الدعم",[["support","الدعم المباشر","chat","الدعم المباشر"],["bc","الإشعارات","bell","إشعار جماعي"]]],
  ["المحتوى",[["welcome","رسالة الترحيب","spark","إشعار جماعي"],["home","الصفحة الرئيسية","grid","الرئيسية"]]],
- ["النظام",[["cfg","إعدادات التطبيق","gear","الموقع"],["sup","ربط المزودين","link","المزوّد"],["tools","أدوات وصيانة","wrench","أدوات"]]]
+ ["النظام",[["cfg","إعدادات التطبيق","gear","الموقع"],["sup","ربط المزودين","link","المزوّد"],["ui","تصميم ونصوص الموقع","gear","تصميم"],["tools","أدوات وصيانة","wrench","أدوات"]]]
 ];
 const ALL=[]; G.forEach(g=>g[1].forEach(x=>ALL.push({k:x[0],n:x[1],i:x[2],b:x[3],g:g[0]})));
 
