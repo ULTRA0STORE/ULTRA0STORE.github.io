@@ -1338,7 +1338,7 @@ loadMe();
     const [m, r, o] = await Promise.all([
       sb.from("deposit_methods").select("*").eq("active",true).order("sort"),
       sb.from("settings").select("value").eq("key","syp_rate").maybeSingle(),
-      sb.from("deposits").select("*, deposit_methods(name,kind,account,min_syp)").eq("user_id",me.id).in("status",["pending","review"]).order("id",{ascending:false}).limit(1)
+      sb.from("deposits").select("*, deposit_methods(name,kind,account,min_syp,auto)").eq("user_id",me.id).in("status",["pending","review"]).order("id",{ascending:false}).limit(1)
     ]);
     methods = m.data || []; rate = parseFloat(r.data && r.data.value) || 147;
     const d = (o.data || [])[0];
@@ -1372,18 +1372,25 @@ loadMe();
       const b = $("dCreate"); b.disabled = true;
       const {data, error} = await sb.rpc("create_deposit", {p_method:m.id, p_amount:a});
       if(error){ b.disabled = false; toast(derr(error.message)); return; }
-      const o = await sb.from("deposits").select("*, deposit_methods(name,kind,account,min_syp)").eq("id",data).maybeSingle();
+      const o = await sb.from("deposits").select("*, deposit_methods(name,kind,account,min_syp,auto)").eq("id",data).maybeSingle();
       if(o.data) invoice(o.data); else window.openDeposit();
     };
   }
 
+  async function autoCheck(id, d){
+    const el = ()=>$("dAutoMsg"); if(el()) el().textContent = "جاري التحقق من التحويل...";
+    let r = null; try{ r = await sb.functions.invoke("shamcash",{body:{id}}); }catch(e){}
+    const o = (r && r.data) || {};
+    if(o.ok && o.status==="done"){ toast("تمت إضافة الرصيد ✅"); try{ refreshUser(); }catch(e){} const x = await sb.from("deposits").select("*, deposit_methods(name,kind,account,min_syp,auto)").eq("id",id).maybeSingle(); if(x.data) invoice(x.data); return; }
+    if(el()) el().textContent = o.reason==="not_found_yet" ? "ما لقينا التحويل بعد، جرّب بعد دقيقة" : o.reason==="amount_low" ? "المبلغ المحوّل أقل من المطلوب، تواصل مع الدعم" : "تعذّر التحقق التلقائي، سيراجعها الدعم يدوياً";
+  }
   function invoice(d){
     clr(); view = "invoice"; const m = d.deposit_methods || {};
     const ST = {pending:["بانتظار الدفع","gold"], review:["قيد المراجعة","blue"], done:["تم الإيداع","green"], rejected:["مرفوض","red"], cancelled:["ملغاة","red"], expired:["منتهية","red"]}[d.status] || ["",""];
     const amt = String(Number(d.amount_syp));
     const timerCard = '<div class="dcard tcard"><div class="ring"><svg viewBox="0 0 120 120"><circle class="r0" cx="60" cy="60" r="54"/><circle class="r1" id="dRing" cx="60" cy="60" r="54"/></svg><div class="tt"><b id="dTime">30:00</b><small>الوقت المتبقي</small></div></div><p style="color:var(--muted)">بعد إتمام التحويل، أدخل رقم العملية قبل انتهاء الوقت.</p></div>'+
       '<div class="dcard"><input id="dTx" dir="ltr" placeholder="رقم العملية"><label class="proof" for="dProof"><span id="dProofT">'+ico("upload",18)+' أرفق صورة إثبات الدفع</span></label><input type="file" id="dProof" accept="image/*" hidden><button class="submit" id="dDone">إتمام الطلب</button><button class="cancel" id="dCancel">إلغاء المعاملة</button></div>';
-    const reviewCard = '<div class="dcard"><b>تم استلام رقم العملية</b><p style="color:var(--muted)">رقم العملية: <span dir="ltr">'+esc(d.tx_ref||"")+'</span><br>سيتم إضافة الرصيد بعد التحقق، وغالباً خلال دقائق.</p><button class="cancel" id="dClose">رجوع</button></div>';
+    const reviewCard = '<div class="dcard"><b>تم استلام رقم العملية</b><p style="color:var(--muted)">رقم العملية: <span dir="ltr">'+esc(d.tx_ref||"")+'</span><br>سيتم إضافة الرصيد بعد التحقق، وغالباً خلال دقائق.</p>'+(m.auto?'<p id="dAutoMsg" class="blue"></p><button class="submit" id="dRecheck">تحقق الآن</button>':'')+'<button class="cancel" id="dClose">رجوع</button></div>';
     $("dBody").innerHTML =
       '<div class="dcard"><p class="blue">يرجى عدم مغادرة الصفحة حتى اتمام العملية</p><p>يرجى ارسال المبلغ بحيث يصلنا <b class="red">كامل المبلغ</b> المطلوب .</p></div>'+
       '<div class="dcard dhero"><span style="color:var(--muted)">فاتورة دفع</span><h2>'+esc(String(m.name||"").toUpperCase())+'</h2><span class="pill '+ST[1]+'">'+ST[0]+'</span></div>'+
@@ -1391,6 +1398,7 @@ loadMe();
       '<div class="dcard"><h3>أرقام / أكواد الإيداع <small>(اضغط للنسخ)</small></h3><p class="red">يرجى تحويل المبلغ المطلوب إلى أحد الحسابات التالية</p>'+(m.kind==="qr"?'<img class="qr" src="'+QR+'" alt="QR">':'')+'<button class="acct" id="dCopyAcct"><i>'+ico("copy",18)+'</i><span>'+esc(m.account||"")+'</span></button></div>'+
       (d.status==="pending" ? timerCard : d.status==="review" ? reviewCard : "");
     $("dCopyAmt").onclick = ()=>copy(amt); $("dCopyAcct").onclick = ()=>copy(m.account||"");
+    if($("dRecheck")) $("dRecheck").onclick = ()=>autoCheck(d.id, d);
     if(d.status==="pending"){
       const end = new Date(d.expires_at).getTime(), tot = 30*60*1000;
       const tick = ()=>{
@@ -1417,6 +1425,7 @@ loadMe();
         const {error} = await sb.rpc("submit_deposit", {p_id:d.id, p_tx:tx, p_proof:path});
         if(error){ b.disabled = false; toast(derr(error.message)); return; }
         toast("تم إرسال رقم العملية"); invoice({...d, status:"review", tx_ref:tx});
+        if(d.deposit_methods && d.deposit_methods.auto) autoCheck(d.id, d);
       };
       $("dCancel").onclick = async ()=>{
         if(!confirm("إلغاء الفاتورة؟")) return;
