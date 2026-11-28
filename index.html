@@ -179,7 +179,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .about{text-align:center}.about p{line-height:2;color:var(--muted);font-size:14.5px}.alogo{width:110px;height:110px;border-radius:26px;margin:6px auto 14px;display:block}
 .linkbtn{background:none;border:0;color:var(--main2);font-family:inherit;font-weight:700;margin-top:10px;width:100%;padding:8px;cursor:pointer}
 .newb{background:var(--main);color:#fff;border-radius:8px;padding:1px 7px;font-size:11px;margin-right:6px}
-html,body{max-width:100%;overflow-x:hidden}
+html,body{max-width:100%;overflow-x:clip}
 img,svg,video{max-width:100%}
 .grid,.tgrid,.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tile,.pcard{min-width:0}
@@ -2400,7 +2400,7 @@ if(location.hash==="#account") setTimeout(()=>{ if(me) open(); else history.repl
 
 /* v12: شعار فقط + وصف بشريط بلون الموقع + بطاقات منتجات */
 header .logo img.hlogo + span{display:none}
-header .logo .hlogo{height:40px}
+header .logo .hlogo{height:30px}
 .pdesc{white-space:pre-wrap;margin:8px 0 10px;padding:10px 12px;border-radius:10px;border-right:3px solid var(--main2);background:rgba(224,30,55,.07);color:var(--text);font-size:13px;line-height:1.9}
 .pdesc mark{background:none;color:var(--main2);padding:0;font-weight:800}
 #prods .pgrid{gap:12px 10px}
