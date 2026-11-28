@@ -963,8 +963,11 @@ function maintStart(root){
   try{ if(/[?&]bypass=1/.test(location.search)) sessionStorage.setItem("u0_bypass","1"); }catch(e){}
   let bypass=false; try{ bypass = sessionStorage.getItem("u0_bypass")==="1"; }catch(e){}
   let cur = null;
-  const apply = r=>{
-    const o = r && r.data || {}, on = o.maintenance==="1" && !bypass;
+  let adm = null;
+  const isAdm = async ()=>{ if(adm!==null) return adm; try{ const s = await sb.auth.getSession(); const u = s && s.data && s.data.session && s.data.session.user; if(!u) return false; const p = await sb.from("profiles").select("is_admin").eq("id",u.id).single(); adm = !!(p.data && p.data.is_admin); }catch(e){ adm = false; } return adm; };
+  const apply = async r=>{
+    const o = r && r.data || {}; let on = o.maintenance==="1" && !bypass;
+    if(on && await isAdm()){ on = false; if(!document.getElementById("u0mb")){ const b=document.createElement("div"); b.id="u0mb"; b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:2147482000;background:#e01e37;color:#fff;text-align:center;font:700 12px Cairo,sans-serif;padding:4px"; b.textContent="وضع الصيانة مفعّل — الزوار يشوفوا صفحة الصيانة فقط (أنت أدمن)"; document.body.appendChild(b); } }
     if(cur!==null && cur!==on){ location.reload(); return; }
     cur = on;
     let el = document.getElementById("u0mt");
