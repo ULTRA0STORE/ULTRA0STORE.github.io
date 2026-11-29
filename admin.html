@@ -37,6 +37,21 @@ button.gray{background:#2a2a2a;border:1px solid var(--line)}
 .embed .box{max-width:900px}
 .embed h1,.embed #out{display:none}
 .embed{padding:0}
+/* v28: توحيد شكل الحقول (بدل المربعات البيضاء والكبيرة) */
+textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;color:var(--text);font-family:inherit;font-size:14px;line-height:1.7;margin-bottom:8px;resize:vertical;min-height:72px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--main2)}
+::placeholder{color:var(--muted);opacity:.7}
+input[type=checkbox],input[type=radio]{width:19px;height:19px;padding:0;margin:0;flex:none;vertical-align:middle;accent-color:var(--main2);background:transparent}
+label:has(>input[type=checkbox]),label:has(>input[type=radio]){display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;border:2px solid var(--line);border-radius:6px;background:var(--card)}
+input[type=checkbox]:checked{background:var(--main2) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12 5 5 9-10'/></svg>") center/80% no-repeat;border-color:var(--main2)}
+input[type=color]{height:42px;padding:3px;cursor:pointer}
+input[type=range]{height:30px;padding:0;border:0;background:transparent;accent-color:var(--main2)}
+input[type=file]{padding:8px;font-size:12px}
+input[type=number],input[type=datetime-local]{min-height:42px}
+select{appearance:none;-webkit-appearance:none;padding-left:34px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a58b8e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:12px center}
+.pv:empty{display:none}
+.card>b{display:block;margin-bottom:6px}
 *{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){outline:none}</style>
 </head>
 <body><div class="box">

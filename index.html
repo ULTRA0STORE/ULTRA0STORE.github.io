@@ -2611,5 +2611,26 @@ new MutationObserver(()=>{ const names=Object.keys(PMD); if(!names.length) retur
 }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<style id="whiteHead">
+header{padding:10px 12px!important;min-height:64px;gap:8px!important;background:#000!important;border-bottom:1px solid rgba(224,30,55,.35)!important;box-shadow:0 1px 18px rgba(179,0,27,.18)}
+.hbtns{display:contents!important}
+header .logo{order:1;flex:1!important;justify-content:flex-start!important;text-align:right}
+header .logo .hlogo{height:38px!important}
+header .login{order:3}.bal{order:3}
+#bellBtn{order:5}#menuBtn{order:6}
+.hbtns .icon-btn{width:40px!important;height:40px!important;border-radius:12px!important;background:#0d0506!important;border:1px solid rgba(224,30,55,.4)!important;color:#ff8d9b;transition:.2s}
+.hbtns .icon-btn svg{width:19px!important;height:19px!important}
+.hbtns .icon-btn:active{transform:scale(.92);box-shadow:0 0 14px rgba(224,30,55,.6)}
+.hbtns .icon-btn:not(#bellBtn):not(#menuBtn):not(#themeBtn){order:4}
+.bal{height:42px!important;border-radius:14px!important;padding:0 10px!important;gap:8px!important;background:#0d0506!important;border:1px solid rgba(224,30,55,.55)!important;box-shadow:0 0 12px rgba(224,30,55,.25)}
+.bal .bw{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;direction:rtl}
+.bal .bw small{font-size:9.5px;color:#a58b8e;font-weight:700}
+.bal .bw b{font-size:13.5px;color:#fff}
+.bal svg{width:18px!important;height:18px!important;color:#e01e37}
+.disc{order:2}
+</style>
+<script>
+(function(){ try{ const t=document.getElementById("balTx"); if(t&&!t.parentNode.classList.contains("bw")){ const w=document.createElement("span"); w.className="bw"; w.innerHTML="<small>الرصيد</small>"; t.before(w); w.appendChild(t); } }catch(e){} })();
+</script>
 </body>
 </html>
