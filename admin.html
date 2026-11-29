@@ -71,13 +71,17 @@ const orderTail = o => {
 const pathOf = id => { const c = catsCache.find(x=>x.id==id); return c ? (c.parent_id ? pathOf(c.parent_id)+" > " : "")+c.name : ""; };
 const catOpts = root => (root?'<option value="">قسم رئيسي (بدون أب)</option>':'<option value="">اختر القسم</option>')+catsCache.map(c=>'<option value="'+c.id+'">'+esc(pathOf(c.id))+'</option>').join("");
 
+const PM={stats:"stats",rep:"stats",orders:"orders",cmp:"orders",deps:"deposits",pm:"deposits",vf:"deposits",sum:"deposits",users:"users",ban:"users",cats:"catalog",products:"catalog",ann:"catalog",inp:"catalog",pdesc:"catalog",vip:"pricing",gift:"pricing",rates:"pricing",support:"support",bc:"support",welcome:"content",home:"content",cfg:"system",sup:"system",ui:"system",tools:"system",health:"health",issues:"health",adm:"admins"};
+window.__perms="all";
+const can=k=>{ const p=window.__perms; return p==="all" || !Array.isArray(p) || p.includes(PM[k]); };
 function show(w){ $("login").style.display = w==="login"?"block":"none"; $("app").style.display = w==="app"?"block":"none"; }
 async function init(){
   const {data:{session}} = await sb.auth.getSession();
   if(!session) return show("login");
   const {data} = await sb.from("profiles").select("is_admin").eq("id", session.user.id).single();
   if(!data || !data.is_admin){ await sb.auth.signOut(); $("msg").textContent = "هذا الحساب ليس أدمن"; return show("login"); }
-  show("app"); render();
+  try{ const pr=await sb.rpc("my_perms"); window.__perms = pr.error||pr.data==null ? "all" : pr.data; }catch(e){ window.__perms="all"; }
+  show("app"); render(); if(window.__goFirst) window.__goFirst();
 }
 $("go").onclick = async ()=>{
   const {error} = await sb.auth.signInWithPassword({email:$("em").value.trim(), password:$("pw").value});
@@ -448,7 +452,7 @@ const bar=document.querySelector(".tabs"), hx=/^#[0-9a-fA-F]{6}$/;
 const mk=(t,n)=>{ const b=document.createElement("button"); b.textContent=n; bar.appendChild(b); b.onclick=()=>{ tabName=t; document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); }; };
 mk("cfg","الموقع"); mk("pm","طرق الدفع");
 const _r=render;
-render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="ui") return uiView(); if(tabName==="vf") return vfView(); if(tabName==="pm") return pmView(); return _r(); };
+render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="ui") return uiView(); if(tabName==="vf") return vfView(); if(tabName==="health") return healthView(false); if(tabName==="issues") return healthView(true); if(tabName==="adm") return admView(); if(tabName==="pm") return pmView(); return _r(); };
 const fld=(id,l,val,ph,ltr)=>'<b>'+l+'</b><input id="'+id+'" value="'+esc(val||"")+'" placeholder="'+ph+'"'+(ltr?' dir="ltr"':'')+'>';
 async function cfgView(){
   const v=$("view"); const {data}=await sb.from("settings").select("value").eq("key","site_config").maybeSingle();
@@ -493,6 +497,42 @@ async function vfView(){
     const vi=d.querySelector(".vi"); if(vi) vi.onclick=async()=>{ if(!row.proof_url) return alert("لا توجد صورة"); const {data}=await sb.storage.from("proofs").createSignedUrl(row.proof_url,300); if(data&&data.signedUrl) d.querySelector(".im").innerHTML='<img src="'+data.signedUrl+'" style="max-width:100%;border-radius:12px;margin:8px 0">'; };
     const ok=d.querySelector(".vok"); if(ok) ok.onclick=()=>set("approved");
     const no=d.querySelector(".vno"); if(no) no.onclick=()=>{ const n=prompt("سبب الرفض (اختياري)"); if(n===null) return; set("rejected",n); }; });
+}
+
+async function healthView(issuesOnly){
+  const v=$("view"); v.innerHTML='<div class="muted">جاري الفحص...</div>';
+  const r=await sb.rpc("admin_health"); if(r.error) return fail(r.error);
+  const h=r.data||{}, now=new Date(h.now||Date.now()).getTime();
+  const ago=t=>{ if(!t) return "—"; const m=Math.round((now-new Date(t).getTime())/60000); return m<60?m+" د":m<1440?Math.round(m/60)+" س":Math.round(m/1440)+" يوم"; };
+  const LIM={"sync-orders":5,"sync-products":400,"sync-balance":30,"u0-provider-poll":5,"u0-provider-desc":1500};
+  const chip=(ok,t)=>'<span style="display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:'+(ok===true?"rgba(34,197,94,.18);color:#22c55e":ok===false?"rgba(239,68,68,.18);color:#ef4444":"rgba(250,204,21,.18);color:#facc15")+'">'+t+'</span>';
+  const refresh='<button id="hr" style="width:100%;margin-bottom:10px">تحديث</button>';
+  let html=refresh;
+  if(!issuesOnly){
+    const jobs=(h.cron||[]).map(j=>{ const mins=j.start_time?(now-new Date(j.start_time).getTime())/60000:null, lim=LIM[j.jobname]; const ok=!j.active?null:(j.status==="failed"?false:(lim&&mins!=null?mins<=lim:(j.status==="succeeded"?true:null)));
+      return '<div class="card row"><span><b>'+esc(j.jobname||"")+'</b><div class="muted">'+esc(j.schedule||"")+' · آخر تشغيل قبل '+ago(j.start_time)+(j.msg&&j.status==="failed"?' · '+esc(j.msg):'')+'</div></span>'+chip(ok,ok===true?"شغّال":ok===false?"مشكلة":"غير معروف")+'</div>'; }).join("");
+    const n=h.net||{};
+    html+='<div class="card"><b>المهام المجدولة</b></div>'+(jobs||'<div class="card muted">ما قدرت أقرأ المهام (تأكد إن pg_cron شغّال)</div>')+
+      '<div class="card row"><span><b>طلبات الخادم (آخر ساعة)</b><div class="muted">'+(n.total!=null?n.total+' طلب، منها '+(n.fail||0)+' فاشل':'غير متاح')+(n.last_fail?' · آخر فشل: '+esc(String(n.last_fail.code||n.last_fail.err||""))+' '+esc(n.last_fail.body||""):'')+'</span><span>'+chip(n.total==null?null:!(n.fail>0),n.total==null?"؟":(n.fail>0?"فشل "+n.fail:"سليم"))+'</span></div>';
+  }
+  const sd=h.stale_deposits||[], so=h.stuck_orders||[], rn=h.rejected_notes||[];
+  html+='<div class="card"><b>'+(issuesOnly?"مركز المشاكل":"ملخص المشاكل")+'</b></div>'+
+   '<div class="card row"><span><b>إيداعات مراجعة من أكتر من ساعة</b>'+sd.map(x=>'<div class="muted">#'+x.id+' · $'+x.usd+' · قبل '+ago(x.at)+'</div>').join("")+'</span>'+chip(sd.length===0,sd.length||"لا يوجد")+'</div>'+
+   '<div class="card row"><span><b>طلبات عالقة أكتر من 20 دقيقة</b>'+so.map(x=>'<div class="muted">#'+x.id+' · '+esc(x.name||"")+' · '+esc(x.status||"")+' · قبل '+ago(x.at)+'</div>').join("")+'</span>'+chip(so.length===0,so.length||"لا يوجد")+'</div>'+
+   '<div class="card row"><span><b>طلبات مرفوضة آخر 24 ساعة</b>'+rn.map(x=>'<div class="muted">#'+x.id+' · '+esc(x.name||"")+' — '+esc(x.note||"")+'</div>').join("")+'</span>'+chip(null,h.rejected24||0)+'</div>';
+  v.innerHTML=html; $("hr").onclick=()=>healthView(issuesOnly);
+}
+const PGROUPS=[["stats","الإحصائيات والتقارير"],["orders","الطلبات والشكاوى"],["deposits","المحفظة (إيداعات وطرق وتوثيق)"],["users","المستخدمون والحظر"],["catalog","الكتالوج"],["pricing","التسعير والخصومات"],["support","الدعم والإشعارات"],["content","المحتوى"],["system","النظام والإعدادات"],["health","فحص النظام والمشاكل"],["admins","إدارة الأدمن"]];
+async function admView(){
+  const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
+  const r=await sb.rpc("admin_list_admins"); if(r.error) return fail(r.error);
+  const list=r.data||[], nm=Object.fromEntries(PGROUPS); let own=false; try{ own=(await sb.rpc("is_owner")).data===true; }catch(e){}
+  const priv=a=>a.super||(a.perms||[]).includes("admins");
+  v.innerHTML='<div class="card"><b>الأدمن الحاليين</b></div>'+list.map(a=>'<div class="card" data-u="'+a.id+'"><b dir="ltr">'+esc(a.email||"")+'</b><div class="muted">'+(a.owner?"المالك (محمي)":a.super?"صلاحيات كاملة":(a.perms||[]).map(p=>nm[p]||p).join("، ")||"بدون صلاحيات")+'</div>'+((a.owner||(!own&&priv(a)))?'':'<button class="gray rm" style="width:100%;margin-top:6px">إزالة</button>')+'</div>').join("")+
+   '<div class="card"><b>إضافة أدمن</b><div class="muted">لازم يكون عنده حساب مسجّل بالموقع بنفس الإيميل.</div><input id="ae" dir="ltr" placeholder="الإيميل"><label class="muted"><input type="checkbox" id="asu"'+(own?"":" disabled")+'> صلاحيات كاملة (للمالك فقط)</label>'+PGROUPS.map(g=>'<label class="muted"><input type="checkbox" class="ap" value="'+g[0]+'"'+(g[0]==="admins"&&!own?" disabled":"")+'> '+g[1]+'</label>').join("")+'<button id="aa" style="width:100%;margin-top:8px">إضافة</button><div class="muted" style="margin-top:8px">ملاحظة: الصلاحيات بتخفي الأقسام من اللوحة وبتحمي قرارات الإيداع والتوثيق على مستوى الخادم. باقي البيانات تقنياً بتضل مفتوحة لأي أدمن، فأعطِ الصلاحية لناس بتثق فيهم.</div></div>';
+  v.querySelectorAll("[data-u] .rm").forEach(b=>b.onclick=async()=>{ if(!confirm("إزالة هالأدمن؟")) return; const {error}=await sb.rpc("admin_remove_admin",{p_user:b.closest("[data-u]").dataset.u}); if(error) return fail(error); admView(); });
+  $("aa").onclick=async()=>{ const em=$("ae").value.trim(); if(!em) return alert("اكتب الإيميل"); const perms=[...v.querySelectorAll(".ap:checked")].map(x=>x.value); if(!$("asu").checked&&!perms.length) return alert("اختر صلاحية واحدة على الأقل");
+    const {error}=await sb.rpc("admin_add_admin",{p_email:em,p_perms:perms,p_super:$("asu").checked}); if(error) return alert(/user_not_found/.test(error.message)?"ما في حساب بهالإيميل":/owner/.test(error.message)?"هالإجراء للمالك فقط":error.message); admView(); };
 }
 const kopt=k=>'<option value="code"'+(k!=="qr"?" selected":"")+'>كود/رقم</option><option value="qr"'+(k==="qr"?" selected":"")+'>QR</option>';
 async function pmView(){
@@ -790,6 +830,7 @@ const P={
  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
  xc:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
  cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+ activity:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'
 };
 const I=(n,s)=>'<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';
@@ -797,7 +838,7 @@ const dots='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" 
 
 /* الأقسام بنفس ترتيب التصميم — b = نص زر التبويب الموجود */
 const G=[
- ["نظرة عامة",[["stats","الإحصائيات","chart"],["rep","التقارير","report","التقارير"]]],
+ ["نظرة عامة",[["stats","الإحصائيات","chart"],["rep","التقارير","report","التقارير"],["health","فحص النظام","activity"],["issues","مركز المشاكل","alert"]]],
  ["المبيعات",[["orders","الطلبات","bag","الطلبات"],["cmp","الشكاوى","alert","الشكاوى"]]],
  ["المحفظة",[["deps","طلبات الإيداع","wallet","الإيداعات"],["pm","طرق الإيداع","card","طرق الدفع"],["vf","توثيق الطرق","shield","توثيق الطرق"],["sum","الرصيد والأرباح","coins","الملخص"]]],
  ["المستخدمون",[["users","المستخدمون","users","المستخدمون"],["ban","الحظر","ban","الحظر"]]],
@@ -805,7 +846,7 @@ const G=[
  ["التسعير",[["vip","مستويات الخصم","trend","VIP"],["gift","أكواد الهدايا","gift","أكواد الهدايا"],["rates","العملات","coins","العملات"]]],
  ["الدعم",[["support","الدعم المباشر","chat","الدعم المباشر"],["bc","الإشعارات","bell","إشعار جماعي"]]],
  ["المحتوى",[["welcome","رسالة الترحيب","spark","إشعار جماعي"],["home","الصفحة الرئيسية","grid","الرئيسية"]]],
- ["النظام",[["cfg","إعدادات التطبيق","gear","الموقع"],["sup","ربط المزودين","link","المزوّد"],["ui","تصميم ونصوص الموقع","gear","تصميم"],["tools","أدوات وصيانة","wrench","أدوات"]]]
+ ["النظام",[["cfg","إعدادات التطبيق","gear","الموقع"],["sup","ربط المزودين","link","المزوّد"],["ui","تصميم ونصوص الموقع","gear","تصميم"],["tools","أدوات وصيانة","wrench","أدوات"],["adm","إدارة الأدمن","shield"]]]
 ];
 const ALL=[]; G.forEach(g=>g[1].forEach(x=>ALL.push({k:x[0],n:x[1],i:x[2],b:x[3],g:g[0]})));
 
@@ -845,7 +886,7 @@ document.body.appendChild(sw);
 let cur="stats";
 function draw(){
   const q=$("aQ").value.trim().toLowerCase();
-  const html=G.map(g=>{ const it=g[1].filter(x=>!q||x[1].toLowerCase().includes(q)||g[0].includes(q));
+  const html=G.map(g=>{ const it=g[1].filter(x=>can(x[0])&&(!q||x[1].toLowerCase().includes(q)||g[0].includes(q)));
     if(!it.length) return "";
     return '<div class="asg">'+g[0]+'</div><div class="asgr">'+it.map(x=>'<button class="asi'+(x[0]===cur?' on':'')+'" data-k="'+x[0]+'">'+I(x[2],18)+'<span>'+x[1]+'</span></button>').join("")+'</div>'; }).join("");
   $("aL").innerHTML=html||'<div class="asn">ما في قسم بهالاسم</div>';
@@ -853,13 +894,14 @@ function draw(){
 }
 function openS(){ $("aQ").value=""; draw(); sw.classList.add("show"); }
 function closeS(){ sw.classList.remove("show"); }
+window.__goFirst=()=>{ if(!can(cur)) go(cur); };
 $("aKb").onclick=openS; $("aX").onclick=closeS;
 sw.addEventListener("click",e=>{ if(e.target===sw) closeS(); });
 $("aQ").oninput=draw;
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeS(); });
 
 function go(k){
-  const s=ALL.find(x=>x.k===k)||ALL[0]; cur=s.k;
+  let s=ALL.find(x=>x.k===k)||ALL[0]; if(!can(s.k)) s=ALL.find(x=>can(x.k))||s; cur=s.k;
   $("aG").textContent=s.g; $("aT").textContent=s.n;
   try{ sessionStorage.setItem("u0_adm_tab",s.k); }catch(e){}
   scrollTo(0,0);
