@@ -1005,6 +1005,13 @@ window.U0UI = {};
   };
   try{ sb.rpc("get_site").then(run,()=>{}); }catch(e){}
 })();
+
+/* قفل تمرير الصفحة الرئيسية وراء أي صفحة مفتوحة (لوحة الإدارة، الإيداع، الأقسام...) */
+(function(){
+  const root=document.documentElement; let raf=0;
+  const chk=()=>{ raf=0; root.classList.toggle("u0lk", !!document.querySelector(".page.show")); };
+  try{ new MutationObserver(()=>{ if(!raf) raf=requestAnimationFrame(chk); }).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"],childList:true}); }catch(e){}
+})();
 const CURS = {USD:{s:"$",r:1,d:2,l:"دولار أمريكي"}};
 const CUR_META = {SYP:{s:"ل.س",d:0,l:"ليرة سورية"},EGP:{s:"ج.م",d:2,l:"جنيه مصري"},JOD:{s:"د.أ",d:2,l:"دينار أردني"}};
 function setRates(o){ const X = (o && o._x) || {}, M = {};
@@ -2491,6 +2498,7 @@ header{z-index:41}
 .clist{background:var(--card);border:1px solid var(--line);border-radius:22px;margin:-4px 0 12px;overflow:hidden}.clist button{display:flex;align-items:center;justify-content:space-between;width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--text);font:600 16px Cairo,sans-serif;padding:15px 18px;cursor:pointer}.clist button:last-child{border-bottom:0}
 .clist button i{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);flex:none;box-sizing:border-box;order:2}.clist button.on i{border:7px solid var(--main);background:#fff}
 .aF{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:12px 20px;margin:0 0 12px}.aF small{display:block;font-size:12px;color:var(--muted)}.aF input{width:100%;background:transparent;border:0;outline:0;color:var(--text);font:700 20px Cairo,sans-serif;text-align:right;padding:2px 0}
+html.u0lk{overflow:hidden!important;overscroll-behavior:none}
 </style>
 <script>
 /* ===== تلوين الكلمات: [red]كلمة[/] أو [#ffcc00]نص[/] ===== */

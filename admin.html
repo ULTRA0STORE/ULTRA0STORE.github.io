@@ -799,18 +799,18 @@ const css=document.createElement("style");
 css.textContent=
 '.tabs{display:none!important}'+
 '.ahd{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px 12px;margin:0 0 12px}'+
-'.ahd small{display:block;color:var(--muted);font-size:13px}.ahd h2{font-size:22px;font-weight:800;line-height:1.3}'+
-'.akb{width:48px;height:48px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:var(--card)!important;border:1px solid var(--main)!important;color:var(--text)!important;flex:0 0 auto}'+
-'.asw{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}.asw.show{display:flex}'+
-'.ash{background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;width:100%;max-width:760px;max-height:78vh;display:flex;flex-direction:column;animation:aup .22s ease}'+
+'.ahd small{display:block;color:var(--muted);font-size:13px}.ahd h2{font-size:20px;font-weight:800;line-height:1.3}'+
+'.akb{width:40px;height:40px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:var(--card)!important;border:1px solid var(--main)!important;color:var(--text)!important;flex:0 0 auto}'+
+'.asw{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);backdrop-filter:blur(2px);display:none;align-items:flex-end;justify-content:center}.asw.show{display:flex}'+
+'.ash{background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;width:100%;max-width:760px;height:86vh;max-height:86vh;display:flex;flex-direction:column;animation:aup .22s ease}'+
 '@keyframes aup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}'+
-'.asr{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);color:var(--text)}'+
-'.asr input{flex:1;margin:0;background:none;border:0;padding:6px 0;font-size:16px;outline:none}'+
+'.asr{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--text)}'+
+'.asr input{flex:1;margin:0;background:none;border:0;padding:4px 0;font-size:15px;outline:none}'+
 '.asr button{background:none!important;border:0;padding:4px;color:var(--text)!important}'+
-'.asl{overflow-y:auto;padding:4px 14px calc(26px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}'+
-'.asg{font-weight:800;font-size:15px;margin:16px 4px 8px}'+
-'.asgr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}'+
-'.asi{display:flex;align-items:center;gap:10px;background:none!important;border:1px solid transparent;color:var(--text)!important;font-weight:600;font-size:15px;padding:12px 14px;border-radius:14px;text-align:right;width:100%}'+
+'.asl{overflow-y:auto;padding:0 12px calc(20px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}'+
+'.asg{font-weight:800;font-size:13px;margin:12px 4px 4px;color:var(--text)}'+
+'.asgr{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}'+
+'.asi{display:flex;align-items:center;gap:8px;background:none!important;border:1px solid transparent;color:var(--text)!important;font-weight:600;font-size:13.5px;padding:7px 10px;border-radius:12px;text-align:right;width:100%}'+
 '.asi svg{flex:0 0 auto}.asi.on{background:color-mix(in srgb,var(--main) 28%,transparent)!important;border-color:color-mix(in srgb,var(--main2) 70%,transparent)}'+
 '.asn{color:var(--muted);text-align:center;padding:24px 0}'+
 '.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}'+
@@ -833,7 +833,7 @@ function draw(){
   const q=$("aQ").value.trim().toLowerCase();
   const html=G.map(g=>{ const it=g[1].filter(x=>!q||x[1].toLowerCase().includes(q)||g[0].includes(q));
     if(!it.length) return "";
-    return '<div class="asg">'+g[0]+'</div><div class="asgr">'+it.map(x=>'<button class="asi'+(x[0]===cur?' on':'')+'" data-k="'+x[0]+'">'+I(x[2])+'<span>'+x[1]+'</span></button>').join("")+'</div>'; }).join("");
+    return '<div class="asg">'+g[0]+'</div><div class="asgr">'+it.map(x=>'<button class="asi'+(x[0]===cur?' on':'')+'" data-k="'+x[0]+'">'+I(x[2],18)+'<span>'+x[1]+'</span></button>').join("")+'</div>'; }).join("");
   $("aL").innerHTML=html||'<div class="asn">ما في قسم بهالاسم</div>';
   $("aL").querySelectorAll(".asi").forEach(b=>b.onclick=()=>{ go(b.dataset.k); closeS(); });
 }
