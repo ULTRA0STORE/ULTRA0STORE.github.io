@@ -448,7 +448,7 @@ const bar=document.querySelector(".tabs"), hx=/^#[0-9a-fA-F]{6}$/;
 const mk=(t,n)=>{ const b=document.createElement("button"); b.textContent=n; bar.appendChild(b); b.onclick=()=>{ tabName=t; document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); }; };
 mk("cfg","الموقع"); mk("pm","طرق الدفع");
 const _r=render;
-render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="ui") return uiView(); if(tabName==="pm") return pmView(); return _r(); };
+render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="ui") return uiView(); if(tabName==="vf") return vfView(); if(tabName==="pm") return pmView(); return _r(); };
 const fld=(id,l,val,ph,ltr)=>'<b>'+l+'</b><input id="'+id+'" value="'+esc(val||"")+'" placeholder="'+ph+'"'+(ltr?' dir="ltr"':'')+'>';
 async function cfgView(){
   const v=$("view"); const {data}=await sb.from("settings").select("value").eq("key","site_config").maybeSingle();
@@ -481,15 +481,28 @@ async function uiView(){
     save(o); };
   $("ux").onclick=()=>{ if(confirm("استرجاع الافتراضي؟")) save({}); };
 }
+
+async function vfView(){
+  const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
+  const r=await sb.from("method_verifications").select("id,full_name,account_verified,proof_url,status,note,created_at,deposit_methods(name),profiles(email)").order("created_at",{ascending:false}).limit(200);
+  if(r.error) return fail(r.error);
+  const rows=(r.data||[]).sort((x,y)=>(x.status==="pending"?0:1)-(y.status==="pending"?0:1));
+  const stL={pending:"قيد المراجعة",approved:"موثق",rejected:"مرفوض"};
+  v.innerHTML='<div class="card"><b>طلبات توثيق طرق الدفع</b><div class="muted">فعّل "تحتاج توثيق" على الطريقة من تبويب طرق الإيداع.</div></div>'+(rows.length?rows.map(x=>'<div class="card" data-v="'+x.id+'"><b>'+esc((x.deposit_methods||{}).name||"")+' — '+esc(stL[x.status]||x.status)+'</b><div class="muted" dir="ltr">'+esc((x.profiles||{}).email||"")+'</div><div>الاسم: '+esc(x.full_name||"")+'</div><div class="muted">الحساب موثق: '+(x.account_verified?"نعم":"لا")+'</div>'+(x.note?'<div class="muted">ملاحظة: '+esc(x.note)+'</div>':'')+'<div class="im"></div><div class="two"><button class="gray vi">عرض الصورة</button>'+(x.status!=="approved"?'<button class="vok">قبول</button>':'<button class="gray vno">إلغاء التوثيق</button>')+'</div>'+(x.status==="pending"?'<button class="gray vno" style="width:100%;margin-top:6px">رفض</button>':'')+'</div>').join(""):'<div class="muted">ما في طلبات</div>');
+  v.querySelectorAll("[data-v]").forEach(d=>{ const id=+d.dataset.v, row=rows.find(x=>x.id===id), set=async(s,n)=>{ const {error}=await sb.rpc("admin_set_verification",{p_id:id,p_status:s,p_note:n||null}); if(error) return fail(error); vfView(); };
+    const vi=d.querySelector(".vi"); if(vi) vi.onclick=async()=>{ if(!row.proof_url) return alert("لا توجد صورة"); const {data}=await sb.storage.from("proofs").createSignedUrl(row.proof_url,300); if(data&&data.signedUrl) d.querySelector(".im").innerHTML='<img src="'+data.signedUrl+'" style="max-width:100%;border-radius:12px;margin:8px 0">'; };
+    const ok=d.querySelector(".vok"); if(ok) ok.onclick=()=>set("approved");
+    const no=d.querySelector(".vno"); if(no) no.onclick=()=>{ const n=prompt("سبب الرفض (اختياري)"); if(n===null) return; set("rejected",n); }; });
+}
 const kopt=k=>'<option value="code"'+(k!=="qr"?" selected":"")+'>كود/رقم</option><option value="qr"'+(k==="qr"?" selected":"")+'>QR</option>';
 async function pmView(){
   const v=$("view"); const {data,error}=await sb.from("deposit_methods").select("*").order("sort").order("id"); if(error) return fail(error); let PMD={}; try{ const r=await sb.from("settings").select("value").eq("key","pm_desc").maybeSingle(); PMD=JSON.parse(r.data.value)||{}; }catch(e){}
   v.innerHTML='<div class="card"><b>إضافة طريقة دفع</b><input id="pn" placeholder="الاسم (مثال: شام كاش)"><input id="pa" dir="ltr" placeholder="رقم الحساب / الكود"><input id="pm" type="number" placeholder="أقل مبلغ بالليرة"><input id="pf" type="number" step="0.1" placeholder="عمولة الإيداع % (اتركه فاضي = بدون عمولة)"><select id="pk">'+kopt("code")+'</select><button id="pd" style="width:100%">إضافة</button></div>'+
-   (data||[]).map(m=>'<div class="card" data-m="'+m.id+'"><b>'+esc(m.name)+(m.active?"":" (موقوفة)")+'</b><input class="n" value="'+esc(m.name)+'"><input class="a" dir="ltr" value="'+esc(m.account)+'"><input class="mn" type="number" value="'+esc(m.min_syp)+'" placeholder="أقل مبلغ"><input class="so" type="number" value="'+esc(m.sort)+'" placeholder="الترتيب"><input class="fe" type="number" step="0.1" value="'+esc(m.fee_pct||"")+'" placeholder="عمولة الإيداع % (فاضي = بدون)"><input class="im" dir="ltr" value="'+esc(m.image||"")+'" placeholder="رابط صورة الشعار (مثال: img/sham.png) — اتركه فاضي بدون صورة"><textarea class="ds" rows="3" placeholder="وصف يظهر للزبون تحت اسم الطريقة (تلوين: [red]كلمة[/])">'+esc(PMD[m.name]||"")+'</textarea><select class="k">'+kopt(m.kind)+'</select><select class="cm"><option value="SYP"'+((m.cur_mode||"SYP")==="SYP"?" selected":"")+'>عملة الإدخال بالإيداع: ليرة فقط</option><option value="USD"'+(m.cur_mode==="USD"?" selected":"")+'>عملة الإدخال: دولار فقط</option><option value="BOTH"'+(m.cur_mode==="BOTH"?" selected":"")+'>عملة الإدخال: ليرة + دولار (يختار الزبون)</option></select><label class="muted"><input type="checkbox" class="au"'+(m.auto?" checked":"")+'> إيداع تلقائي (شام كاش API)</label><select class="ac"><option value="SYP"'+((m.auto_currency||"SYP")==="SYP"?" selected":"")+'>عملة المحفظة: ليرة</option><option value="USD"'+(m.auto_currency==="USD"?" selected":"")+'>عملة المحفظة: دولار</option></select><div class="two"><button class="sv">حفظ</button><button class="gray tg">'+(m.active?"إيقاف":"تفعيل")+'</button></div><button class="gray dl" style="width:100%;margin-top:6px">حذف</button></div>').join("");
+   (data||[]).map(m=>'<div class="card" data-m="'+m.id+'"><b>'+esc(m.name)+(m.active?"":" (موقوفة)")+'</b><input class="n" value="'+esc(m.name)+'"><input class="a" dir="ltr" value="'+esc(m.account)+'"><input class="mn" type="number" value="'+esc(m.min_syp)+'" placeholder="أقل مبلغ"><input class="so" type="number" value="'+esc(m.sort)+'" placeholder="الترتيب"><input class="fe" type="number" step="0.1" value="'+esc(m.fee_pct||"")+'" placeholder="عمولة الإيداع % (فاضي = بدون)"><input class="im" dir="ltr" value="'+esc(m.image||"")+'" placeholder="رابط صورة الشعار (مثال: img/sham.png) — اتركه فاضي بدون صورة"><textarea class="ds" rows="3" placeholder="وصف يظهر للزبون تحت اسم الطريقة (تلوين: [red]كلمة[/])">'+esc(PMD[m.name]||"")+'</textarea><select class="k">'+kopt(m.kind)+'</select><select class="cm"><option value="SYP"'+((m.cur_mode||"SYP")==="SYP"?" selected":"")+'>عملة الإدخال بالإيداع: ليرة فقط</option><option value="USD"'+(m.cur_mode==="USD"?" selected":"")+'>عملة الإدخال: دولار فقط</option><option value="BOTH"'+(m.cur_mode==="BOTH"?" selected":"")+'>عملة الإدخال: ليرة + دولار (يختار الزبون)</option></select><label class="muted"><input type="checkbox" class="nv"'+(m.needs_verify?" checked":"")+'> تحتاج توثيق قبل الإيداع</label><label class="muted"><input type="checkbox" class="au"'+(m.auto?" checked":"")+'> إيداع تلقائي (شام كاش API)</label><select class="ac"><option value="SYP"'+((m.auto_currency||"SYP")==="SYP"?" selected":"")+'>عملة المحفظة: ليرة</option><option value="USD"'+(m.auto_currency==="USD"?" selected":"")+'>عملة المحفظة: دولار</option></select><div class="two"><button class="sv">حفظ</button><button class="gray tg">'+(m.active?"إيقاف":"تفعيل")+'</button></div><button class="gray dl" style="width:100%;margin-top:6px">حذف</button></div>').join("");
   $("pd").onclick=async()=>{ const n=$("pn").value.trim(); if(!n) return alert("اكتب الاسم");
     const {error}=await sb.from("deposit_methods").insert({name:n,account:$("pa").value.trim(),min_syp:+$("pm").value||0,fee_pct:+$("pf").value||0,kind:$("pk").value,active:true,sort:(data||[]).length+1}); if(error) return fail(error); pmView(); };
   v.querySelectorAll("[data-m]").forEach(d=>{ const id=+d.dataset.m, q=s=>d.querySelector(s), up=async o=>{ const {error}=await sb.from("deposit_methods").update(o).eq("id",id); if(error) return fail(error); pmView(); };
-    q(".sv").onclick=async()=>{ const nm=q(".n").value.trim(), dv=q(".ds").value.trim(); delete PMD[(data.find(x=>x.id===id)||{}).name]; if(dv) PMD[nm]=dv; await sb.from("settings").upsert({key:"pm_desc",value:JSON.stringify(PMD)}); up({name:q(".n").value.trim(),account:q(".a").value.trim(),min_syp:+q(".mn").value||0,sort:+q(".so").value||0,fee_pct:+q(".fe").value||0,kind:q(".k").value,cur_mode:q(".cm").value,auto:q(".au").checked,auto_currency:q(".ac").value,image:q(".im").value.trim()||null}); };
+    q(".sv").onclick=async()=>{ const nm=q(".n").value.trim(), dv=q(".ds").value.trim(); delete PMD[(data.find(x=>x.id===id)||{}).name]; if(dv) PMD[nm]=dv; await sb.from("settings").upsert({key:"pm_desc",value:JSON.stringify(PMD)}); up({name:q(".n").value.trim(),account:q(".a").value.trim(),min_syp:+q(".mn").value||0,sort:+q(".so").value||0,fee_pct:+q(".fe").value||0,kind:q(".k").value,cur_mode:q(".cm").value,needs_verify:q(".nv").checked,auto:q(".au").checked,auto_currency:q(".ac").value,image:q(".im").value.trim()||null}); };
     q(".tg").onclick=()=>up({active:!(data.find(x=>x.id===id)||{}).active});
     q(".dl").onclick=async()=>{ if(!confirm("حذف نهائي؟ (إذا في إيداعات مرتبطة استخدم إيقاف)")) return; const {error}=await sb.from("deposit_methods").delete().eq("id",id); if(error) return fail(error); pmView(); }; });
 }
@@ -776,16 +789,17 @@ const P={
  check:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
  xc:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
- cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>'
+ cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+ shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'
 };
 const I=(n,s)=>'<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';
 const dots='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 
 /* الأقسام بنفس ترتيب التصميم — b = نص زر التبويب الموجود */
 const G=[
- ["نظرة عامة",[["stats","الإحصائيات","chart"],["rep","التقارير","report","التقارير"],["ai","ذكاء المتجر","spark","ذكاء المتجر"]]],
+ ["نظرة عامة",[["stats","الإحصائيات","chart"],["rep","التقارير","report","التقارير"]]],
  ["المبيعات",[["orders","الطلبات","bag","الطلبات"],["cmp","الشكاوى","alert","الشكاوى"]]],
- ["المحفظة",[["deps","طلبات الإيداع","wallet","الإيداعات"],["pm","طرق الإيداع","card","طرق الدفع"],["sum","الرصيد والأرباح","coins","الملخص"]]],
+ ["المحفظة",[["deps","طلبات الإيداع","wallet","الإيداعات"],["pm","طرق الإيداع","card","طرق الدفع"],["vf","توثيق الطرق","shield","توثيق الطرق"],["sum","الرصيد والأرباح","coins","الملخص"]]],
  ["المستخدمون",[["users","المستخدمون","users","المستخدمون"],["ban","الحظر","ban","الحظر"]]],
  ["الكتالوج",[["cats","الأقسام","grid","الأقسام"],["products","المنتجات","box","المنتجات"],["ann","الشريط والإعلان","mega","الإعلان"],["inp","نوع الإدخال","input","نوع الإدخال"],["pdesc","أوصاف المنتجات","report","أوصاف المنتجات"]]],
  ["التسعير",[["vip","مستويات الخصم","trend","VIP"],["gift","أكواد الهدايا","gift","أكواد الهدايا"],["rates","العملات","coins","العملات"]]],

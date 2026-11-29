@@ -1329,7 +1329,7 @@ loadMe();
   document.body.appendChild(pg);
   let rate = 147, methods = [], timer = null, poll = null, view = "methods";
   const clr = ()=>{ clearInterval(timer); clearInterval(poll); timer = poll = null; };
-  const ERR = {open_invoice:"عندك فاتورة مفتوحة، أكملها أو ألغها أولاً", below_min:"المبلغ أقل من الحد الأدنى", expired:"انتهى وقت الفاتورة", bad_tx:"اكتب رقم العملية بشكل صحيح", tx_used:"رقم العملية مستخدم من قبل", bad_state:"حالة الفاتورة تغيّرت، حدّث الصفحة"};
+  const ERR = {need_verify:"وثّق هذه الطريقة أولاً قبل الإيداع", bad_name:"اكتب الاسم الكامل", already_verified:"الطريقة موثقة أصلاً", open_invoice:"عندك فاتورة مفتوحة، أكملها أو ألغها أولاً", below_min:"المبلغ أقل من الحد الأدنى", expired:"انتهى وقت الفاتورة", bad_tx:"اكتب رقم العملية بشكل صحيح", tx_used:"رقم العملية مستخدم من قبل", bad_state:"حالة الفاتورة تغيّرت، حدّث الصفحة"};
   const derr = m=>{ for(const k in ERR) if((m||"").includes(k)) return ERR[k]; return "صار خطأ، حاول مرة تانية"; };
   const copy = t=>{ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast("تم النسخ")).catch(()=>toast("انسخه يدوياً: "+t)); };
   const mImg = m=> m.kind==="qr" ? '<img src="'+QR+'" alt="QR">' : '';
@@ -1363,7 +1363,39 @@ loadMe();
     $("dBody").querySelectorAll(".pcard").forEach(b=>b.onclick=()=>renderAmount(methods.find(x=>x.id==b.dataset.m)));
   }
 
-  function renderAmount(m){
+  async function renderAmount(m){
+    if(!m.needs_verify || !me) return renderAmountMain(m);
+    clr(); view = "amount";
+    $("dBody").innerHTML = '<div class="dcard"><p style="color:var(--muted)">جاري التحميل...</p></div>';
+    const r = await sb.from("method_verifications").select("status,note").eq("user_id",me.id).eq("method_id",m.id).maybeSingle();
+    const st = r.data ? r.data.status : "none";
+    if(st==="approved") return renderAmountMain(m);
+    const badge = st==="pending" ? '<span class="badge">قيد المراجعة</span>' : st==="rejected" ? '<span class="badge" style="color:#ff6b6b;border-color:#ff6b6b">مرفوض</span>' : '<span class="badge">غير موثق</span>';
+    const head = '<div class="dcard dhero"><h2>'+esc(String(m.name).toUpperCase())+'</h2>'+badge+'</div>';
+    if(st==="pending"){ $("dBody").innerHTML = head+'<div class="dcard"><p style="color:var(--muted)">تم إرسال طلب التوثيق، انتظر موافقة الإدارة قبل استخدام هذه الطريقة.</p></div>'; return; }
+    let vyes = true, vfile = null;
+    $("dBody").innerHTML = head+'<div class="dcard"><p style="color:var(--muted);text-align:center">أكمل توثيق هذه الطريقة وانتظر موافقة الإدارة قبل استخدامها.</p>'+(st==="rejected"&&r.data.note?'<p class="red">سبب الرفض: '+esc(r.data.note)+'</p>':'')+
+      '<h3>الاسم الكامل الموجود بالحساب</h3><div class="aF"><input id="vName" placeholder="الاسم الكامل" autocomplete="off"></div>'+
+      '<h3>هل الحساب موثق؟</h3><div class="vyn"><button type="button" id="vY" class="on">نعم</button><button type="button" id="vN">لا</button></div>'+
+      '<h3>صورة للحساب</h3><label class="vdrop" id="vDrop"><input type="file" id="vFile" accept="image/jpeg,image/png,image/webp" hidden><span id="vDropT">'+ico("upload",26)+'<br>اختر صورة JPG أو PNG أو WEBP (حتى 5MB)</span></label>'+
+      '<button class="submit" id="vSend">إرسال طلب التوثيق</button></div>';
+    $("vY").onclick = ()=>{ vyes = true; $("vY").classList.add("on"); $("vN").classList.remove("on"); };
+    $("vN").onclick = ()=>{ vyes = false; $("vN").classList.add("on"); $("vY").classList.remove("on"); };
+    $("vFile").onchange = e=>{ vfile = e.target.files[0]||null; if(vfile && vfile.size > 5*1024*1024){ toast("الصورة أكبر من 5MB"); vfile = null; e.target.value=""; } $("vDropT").innerHTML = vfile ? ico("check",22)+"<br>"+esc(vfile.name) : ico("upload",26)+"<br>اختر صورة JPG أو PNG أو WEBP (حتى 5MB)"; };
+    $("vSend").onclick = async ()=>{
+      const nm = $("vName").value.trim(); if(nm.length < 3){ toast("اكتب الاسم الكامل"); return; }
+      if(!vfile){ toast("أرفق صورة للحساب"); return; }
+      const b = $("vSend"); b.disabled = true;
+      const blob = await compress(vfile); if(!blob){ b.disabled = false; toast("تعذر قراءة الصورة"); return; }
+      const path = me.id+"/v-"+m.id+"-"+Date.now()+".jpg";
+      const up = await sb.storage.from("proofs").upload(path, blob, {contentType:"image/jpeg"});
+      if(up.error){ b.disabled = false; toast("تعذر رفع الصورة، حاول مرة ثانية"); return; }
+      const {error} = await sb.rpc("submit_method_verification", {p_method:m.id, p_name:nm, p_verified:vyes, p_proof:path});
+      if(error){ b.disabled = false; toast(derr(error.message)); return; }
+      toast("تم إرسال طلب التوثيق"); renderAmount(m);
+    };
+  }
+  function renderAmountMain(m){
     const UI = window.U0UI||{}; const mode = String(m.cur_mode||"SYP").toUpperCase(); clr(); view = "amount"; const min = +m.min_syp, fee = Math.max(0, Math.min(90, +m.fee_pct||0));
     $("dBody").innerHTML =
       '<div class="dcard dhero"><div class="dimg'+(payImg(m)&&m.kind!=="qr"?' hasimg':'')+'">'+(m.kind==="qr"?mImg(m):payImg(m))+'</div><h2>'+esc(String(m.name).toUpperCase())+'</h2><span class="badge">Minimum: '+min.toFixed(2)+' SYP</span></div>'+
@@ -1475,21 +1507,23 @@ loadMe();
   const bell = $("bellBtn"), dot = $("bdot");
   let notifs = [];
   const seenGet = ()=>{ try{ return JSON.parse(localStorage.getItem("u0_seen_"+me.id)); }catch(e){ return null; } };
-  const seenSet = a=>{ try{ localStorage.setItem("u0_seen_"+me.id, JSON.stringify(a.slice(0,300))); }catch(e){} };
+  const seenSet = a=>{ try{ localStorage.setItem("u0_seen_"+me.id, JSON.stringify(a.slice(0,600))); }catch(e){} };
+  const delGet = ()=>{ try{ return JSON.parse(localStorage.getItem("u0_del_"+me.id))||[]; }catch(e){ return []; } };
+  const delSet = a=>{ try{ localStorage.setItem("u0_del_"+me.id, JSON.stringify(a.slice(0,1500))); }catch(e){} };
   function upd(){
     if(!me){ bell.style.display = "none"; return; }
     bell.style.display = "";
-    const seen = seenGet() || [], n = notifs.filter(x=>!seen.includes(x.k)).length;
+    const seen = seenGet() || [], dl = delGet(), n = notifs.filter(x=>!seen.includes(x.k) && !dl.includes(x.k)).length;
     dot.textContent = n>9 ? "9+" : n; dot.style.display = n ? "flex" : "none";
   }
   async function loadN(){
     if(!sb || !me){ notifs = []; upd(); return; }
     const [o, d] = await Promise.all([
-      sb.from("orders").select("id,product_name,status,note,created_at").eq("user_id",me.id).in("status",["done","rejected"]).order("id",{ascending:false}).limit(15),
-      sb.from("deposits").select("id,amount_usd,status,created_at").eq("user_id",me.id).in("status",["done","rejected"]).order("id",{ascending:false}).limit(15)
+      sb.from("orders").select("id,product_name,status,note,created_at,player_id,qty").eq("user_id",me.id).in("status",["done","rejected"]).order("id",{ascending:false}).limit(200),
+      sb.from("deposits").select("id,amount_usd,status,created_at").eq("user_id",me.id).in("status",["done","rejected"]).order("id",{ascending:false}).limit(200)
     ]);
     notifs = [];
-    (o.data||[]).forEach(x=>notifs.push({k:"o"+x.id+x.status, c:x.status==="done"?"ok":"bad", h:x.status==="done"?"تم تنفيذ طلبك":"تم رفض طلبك", t:x.product_name, n:x.note, d:x.created_at}));
+    (o.data||[]).forEach(x=>notifs.push({k:"o"+x.id+x.status, c:x.status==="done"?"ok":"bad", h:x.status==="done"?"تم تنفيذ طلبك":"تم رفض طلبك", t:x.product_name, p:x.player_id, q:x.qty, n:x.note, d:x.created_at}));
     (d.data||[]).forEach(x=>notifs.push({k:"d"+x.id+x.status, c:x.status==="done"?"ok":"bad", h:x.status==="done"?"تمت إضافة الرصيد":"تم رفض طلب الإيداع", t:x.status==="done"?"تمت إضافة "+money(x.amount_usd)+" إلى رصيدك":"", d:x.created_at}));
     if(seenGet() === null) seenSet(notifs.map(n=>n.k));
     upd();
@@ -1498,8 +1532,14 @@ loadMe();
   const ndate = s=>{ try{ return new Date(s).toLocaleString("ar"); }catch(e){ return ""; } };
   bell.onclick = async ()=>{
     await loadN();
-    const seen = seenGet() || [];
-    openSheet("الإشعارات", notifs.length ? notifs.map(n=>'<div class="nc '+n.c+'"><div class="nt">'+esc(n.h)+(seen.includes(n.k)?'':'<span class="newb">جديد</span>')+'</div><div class="nb" dir="auto">'+esc(n.t)+'</div>'+(n.n?'<div class="nb" dir="auto">'+esc(n.n)+'</div>':'')+(n.d?'<div class="nd">'+esc(ndate(n.d))+'</div>':'')+'</div>').join("") : '<div class="note">لا يوجد إشعارات بعد</div>');
+    const seen = seenGet() || [], dl = delGet(), list = notifs.filter(n=>!dl.includes(n.k));
+    const card = n=>'<div class="nc '+n.c+'" data-k="'+esc(n.k)+'"><button class="nx" aria-label="حذف">×</button><div class="nt">'+esc(n.h)+(seen.includes(n.k)?'':'<span class="newb">جديد</span>')+'</div><div class="nb" dir="auto">'+esc(n.t)+(n.q>1?' × '+esc(n.q):'')+'</div>'+(n.p?'<div class="nb" dir="auto">الآيدي: '+esc(n.p)+'</div>':'')+(n.n?'<div class="nb" dir="auto">'+esc(n.n)+'</div>':'')+(n.d?'<div class="nd">'+esc(ndate(n.d))+'</div>':'')+'</div>';
+    openSheet("الإشعارات", list.length ? '<button class="nclr" id="nClr">حذف الكل</button><div id="nList">'+list.map(card).join("")+'</div>' : '<div class="note">لا يوجد إشعارات بعد</div>');
+    const L = $("nList");
+    if(L){
+      L.querySelectorAll(".nx").forEach(b=>b.onclick=()=>{ const c=b.closest(".nc"); delSet(delGet().concat(c.dataset.k)); c.remove(); if(!L.children.length){ L.innerHTML='<div class="note">لا يوجد إشعارات</div>'; if($("nClr")) $("nClr").remove(); } upd(); });
+      $("nClr").onclick = ()=>{ if(!confirm("حذف كل الإشعارات؟")) return; delSet(delGet().concat(list.map(n=>n.k))); L.innerHTML='<div class="note">لا يوجد إشعارات</div>'; $("nClr").remove(); upd(); };
+    }
     seenSet(notifs.map(n=>n.k).concat(seen)); upd();
   };
   setInterval(()=>{ if(me) loadN(); }, 60000);
@@ -2499,6 +2539,9 @@ header{z-index:41}
 .clist button i{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);flex:none;box-sizing:border-box;order:2}.clist button.on i{border:7px solid var(--main);background:#fff}
 .aF{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:12px 20px;margin:0 0 12px}.aF small{display:block;font-size:12px;color:var(--muted)}.aF input{width:100%;background:transparent;border:0;outline:0;color:var(--text);font:700 20px Cairo,sans-serif;text-align:right;padding:2px 0}
 html.u0lk{overflow:hidden!important;overscroll-behavior:none}
+.nc{position:relative}.nc .nx{position:absolute;left:10px;top:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--muted);font:700 18px/1 Cairo,sans-serif;cursor:pointer;padding:0}.nclr{display:block;margin:0 0 10px auto;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 14px;font:700 12px Cairo,sans-serif;cursor:pointer}
+.vyn{display:flex;gap:10px;margin:0 0 12px}.vyn button{flex:1;padding:13px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--text);font:700 15px Cairo,sans-serif;cursor:pointer}.vyn button.on{border-color:var(--main);background:rgba(224,30,55,.12)}
+.vdrop{display:flex;align-items:center;justify-content:center;text-align:center;min-height:150px;border:2px dashed var(--line);border-radius:22px;color:var(--muted);font-size:13px;line-height:2;cursor:pointer;margin:0 0 14px}
 </style>
 <script>
 /* ===== تلوين الكلمات: [red]كلمة[/] أو [#ffcc00]نص[/] ===== */
