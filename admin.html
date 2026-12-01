@@ -511,16 +511,22 @@ async function uiView(){
 
 async function stkView(){
   const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
-  const [pr,sm]=await Promise.all([sb.from("products").select("id,name,game,supplier_product_id").order("game").order("name").limit(2000), sb.rpc("admin_stock_summary")]);
+  const [pr,sm,cf]=await Promise.all([sb.from("products").select("id,name,game,supplier_product_id").order("game").order("name").limit(3000), sb.rpc("admin_stock_summary"), sb.from("settings").select("value").eq("key","stock_products").maybeSingle()]);
   if(pr.error) return fail(pr.error); if(sm.error) return fail(sm.error);
   const allP=pr.data||[], games=[...new Set(allP.map(p=>p.game||"").filter(Boolean))];
-  const optHtml=()=>{ const q=($("sq")?$("sq").value:"").trim().toLowerCase(), g=$("sg")?$("sg").value:"";
-    const L=allP.filter(p=>(!g||p.game===g)&&(!q||((p.game||"")+" "+p.name).toLowerCase().includes(q)));
-    return '<option value="">— اختار المنتج ('+L.length+') —</option>'+L.map(p=>'<option value="'+p.id+'">'+esc((p.game||"")+" — "+p.name)+(p.supplier_product_id?"":" (منتجك)")+'</option>').join(""); };
-  const opts="";
-  v.innerHTML='<div class="card"><b>إضافة أكواد من عندك</b><div class="muted">اختار المنتج (من المزود أو منتج أضفته أنت من تبويب المنتجات)، والصق الأكواد كود بكل سطر. أول ما حدا يشتري هالمنتج بيطلعله كود فوراً من هون، وإذا خلصت الأكواد بيرجع الطلب للمزود/يدوي متل قبل.</div><input id="sq" placeholder="🔍 ابحث: ببجي، فري فاير، 60 UC…"><select id="sg"><option value="">كل الألعاب والأقسام</option>'+games.map(g=>'<option>'+esc(g)+'</option>').join("")+'</select><select id="sp"></select><textarea id="sc" rows="6" style="width:100%;direction:ltr" placeholder="CODE-1&#10;CODE-2&#10;CODE-3"></textarea><button id="sa" style="width:100%">إضافة الأكواد</button></div>'+
+  let sel=[]; try{ sel=JSON.parse((cf.data||{}).value||"[]").map(Number); }catch(e){}
+  const persist=async()=>{ const {error}=await sb.from("settings").upsert({key:"stock_products",value:JSON.stringify(sel)}); if(error) fail(error); };
+  const nm=p=>esc((p.game||"")+" — "+p.name);
+  v.innerHTML='<div class="card"><b>1) اختار المنتجات اللي بدك تحط لها أكواد</b><div class="muted">دوّر على اللعبة (مثلاً فري فاير) وفعّل المنتجات اللي بدك إياها بس. الباقي ما رح يطلع لك.</div><input id="sq" placeholder="🔍 ابحث: فري فاير، ببجي، 60 UC…"><select id="sg"><option value="">اختار اللعبة / القسم</option>'+games.map(g=>'<option>'+esc(g)+'</option>').join("")+'</select><div id="sres" class="muted" style="margin-top:8px">اختار لعبة أو اكتب بالبحث لتظهر المنتجات</div></div>'+
+   '<div class="card"><b>2) إضافة أكواد</b><div class="muted">بتظهر هون المنتجات اللي فعّلتها بس. الصق الأكواد كود بكل سطر. أول ما حدا يشتري بيطلعله كود منها فوراً، وإذا خلصت بيرجع الطلب للمزود تلقائياً.</div><select id="sp"></select><textarea id="sc" rows="6" style="width:100%;direction:ltr" placeholder="CODE-1&#10;CODE-2&#10;CODE-3"></textarea><button id="sa" style="width:100%">إضافة الأكواد</button></div>'+
    '<div class="card"><b>المخزون الحالي</b></div>'+((sm.data||[]).length?(sm.data||[]).map(x=>'<div class="card row" data-p="'+x.product_id+'"><div><b>'+esc(x.name)+'</b><div class="muted">'+esc(x.game||"")+' • متوفر: '+x.free+' • انباع: '+x.sold+'</div></div><div><button class="gray sv">عرض الأكواد</button></div></div>').join(""):'<div class="muted">ما في أكواد مضافة</div>')+'<div id="sl"></div>';
-  const refill=()=>{ $("sp").innerHTML=optHtml(); }; $("sq").oninput=refill; $("sg").onchange=refill; refill();
+  const fillSp=()=>{ const L=allP.filter(p=>sel.includes(p.id)); $("sp").innerHTML='<option value="">— اختار المنتج ('+L.length+') —</option>'+L.map(p=>'<option value="'+p.id+'">'+nm(p)+'</option>').join(""); };
+  const showRes=()=>{ const q=$("sq").value.trim().toLowerCase(), g=$("sg").value; const box=$("sres");
+    if(!q&&!g){ box.textContent="اختار لعبة أو اكتب بالبحث لتظهر المنتجات"; return; }
+    const L=allP.filter(p=>(!g||p.game===g)&&(!q||((p.game||"")+" "+p.name).toLowerCase().includes(q))).slice(0,80);
+    box.innerHTML=L.length?L.map(p=>'<label style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line,#2a1c1c);color:var(--text)"><input type="checkbox" data-i="'+p.id+'"'+(sel.includes(p.id)?" checked":"")+'><span>'+nm(p)+'</span></label>').join(""):"ما في نتائج";
+    box.querySelectorAll("input[data-i]").forEach(c=>c.onchange=async()=>{ const id=+c.dataset.i; sel=c.checked?[...new Set([...sel,id])]:sel.filter(x=>x!==id); await persist(); fillSp(); }); };
+  $("sq").oninput=showRes; $("sg").onchange=showRes; fillSp();
   $("sa").onclick=async()=>{ const p=+$("sp").value, c=$("sc").value; if(!p||!c.trim()) return alert("اختار المنتج والصق الأكواد"); const {data,error}=await sb.rpc("admin_stock_add",{p_product:p,p_codes:c}); if(error) return fail(error); alert("انضافت "+data+" كود"); stkView(); };
   v.querySelectorAll("[data-p] .sv").forEach(b=>b.onclick=async()=>{ const id=+b.closest("[data-p]").dataset.p; const r=await sb.rpc("admin_stock_free",{p_product:id}); if(r.error) return fail(r.error);
     $("sl").innerHTML='<div class="card"><b>الأكواد المتوفرة</b>'+((r.data||[]).map(x=>'<div class="row" style="padding:6px 0"><span dir="ltr">'+esc(x.code)+'</span><button class="gray sd" data-i="'+x.id+'">حذف</button></div>').join("")||'<div class="muted">فاضي</div>')+'</div>';
