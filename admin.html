@@ -86,7 +86,7 @@ const orderTail = o => {
 const pathOf = id => { const c = catsCache.find(x=>x.id==id); return c ? (c.parent_id ? pathOf(c.parent_id)+" > " : "")+c.name : ""; };
 const catOpts = root => (root?'<option value="">قسم رئيسي (بدون أب)</option>':'<option value="">اختر القسم</option>')+catsCache.map(c=>'<option value="'+c.id+'">'+esc(pathOf(c.id))+'</option>').join("");
 
-const PM={stats:"stats",rep:"stats",orders:"orders",cmp:"orders",deps:"deposits",pm:"deposits",vf:"deposits",sum:"deposits",users:"users",ban:"users",cats:"catalog",products:"catalog",ann:"catalog",inp:"catalog",pdesc:"catalog",vip:"pricing",gift:"pricing",rates:"pricing",support:"support",bc:"support",welcome:"content",home:"content",cfg:"system",sup:"system",ui:"system",tools:"system",health:"health",issues:"health",adm:"admins"};
+const PM={stats:"stats",rep:"stats",orders:"orders",cmp:"orders",deps:"deposits",pm:"deposits",vf:"deposits",sum:"deposits",users:"users",ban:"users",cats:"catalog",products:"catalog",ann:"catalog",stk:"catalog",inp:"catalog",pdesc:"catalog",vip:"pricing",gift:"pricing",rates:"pricing",support:"support",bc:"support",welcome:"content",home:"content",cfg:"system",sup:"system",ui:"system",tools:"system",health:"health",issues:"health",adm:"admins"};
 window.__perms="all";
 const can=k=>{ const p=window.__perms; return p==="all" || !Array.isArray(p) || p.includes(PM[k]); };
 function show(w){ $("login").style.display = w==="login"?"block":"none"; $("app").style.display = w==="app"?"block":"none"; }
@@ -465,9 +465,9 @@ render = async function(){
 (function(){
 const bar=document.querySelector(".tabs"), hx=/^#[0-9a-fA-F]{6}$/;
 const mk=(t,n)=>{ const b=document.createElement("button"); b.textContent=n; bar.appendChild(b); b.onclick=()=>{ tabName=t; document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); }; };
-mk("cfg","الموقع"); mk("pm","طرق الدفع");
+mk("cfg","الموقع"); mk("pm","طرق الدفع"); mk("stk","مخزون الأكواد");
 const _r=render;
-render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="ui") return uiView(); if(tabName==="vf") return vfView(); if(tabName==="health") return healthView(false); if(tabName==="issues") return healthView(true); if(tabName==="adm") return admView(); if(tabName==="pm") return pmView(); return _r(); };
+render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="ui") return uiView(); if(tabName==="stk") return stkView(); if(tabName==="vf") return vfView(); if(tabName==="health") return healthView(false); if(tabName==="issues") return healthView(true); if(tabName==="adm") return admView(); if(tabName==="pm") return pmView(); return _r(); };
 const fld=(id,l,val,ph,ltr)=>'<b>'+l+'</b><input id="'+id+'" value="'+esc(val||"")+'" placeholder="'+ph+'"'+(ltr?' dir="ltr"':'')+'>';
 async function cfgView(){
   const v=$("view"); const {data}=await sb.from("settings").select("value").eq("key","site_config").maybeSingle();
@@ -508,6 +508,18 @@ async function uiView(){
     save(o); };
   $("ux").onclick=()=>{ if(confirm("استرجاع الافتراضي؟")) save({}); };
 }
+
+async function stkView(){
+  const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
+  const [pr,sm]=await Promise.all([sb.from("products").select("id,name,game,supplier_product_id").order("game").order("name").limit(2000), sb.rpc("admin_stock_summary")]);
+  if(pr.error) return fail(pr.error); if(sm.error) return fail(sm.error);
+  const opts=(pr.data||[]).map(p=>'<option value="'+p.id+'">'+esc((p.game||"")+" — "+p.name)+(p.supplier_product_id?"":" (منتجك)")+'</option>').join("");
+  v.innerHTML='<div class="card"><b>إضافة أكواد من عندك</b><div class="muted">اختار المنتج (من المزود أو منتج أضفته أنت من تبويب المنتجات)، والصق الأكواد كود بكل سطر. أول ما حدا يشتري هالمنتج بيطلعله كود فوراً من هون، وإذا خلصت الأكواد بيرجع الطلب للمزود/يدوي متل قبل.</div><select id="sp"><option value="">— اختار المنتج —</option>'+opts+'</select><textarea id="sc" rows="6" style="width:100%;direction:ltr" placeholder="CODE-1&#10;CODE-2&#10;CODE-3"></textarea><button id="sa" style="width:100%">إضافة الأكواد</button></div>'+
+   '<div class="card"><b>المخزون الحالي</b></div>'+((sm.data||[]).length?(sm.data||[]).map(x=>'<div class="card row" data-p="'+x.product_id+'"><div><b>'+esc(x.name)+'</b><div class="muted">'+esc(x.game||"")+' • متوفر: '+x.free+' • انباع: '+x.sold+'</div></div><div><button class="gray sv">عرض الأكواد</button></div></div>').join(""):'<div class="muted">ما في أكواد مضافة</div>')+'<div id="sl"></div>';
+  $("sa").onclick=async()=>{ const p=+$("sp").value, c=$("sc").value; if(!p||!c.trim()) return alert("اختار المنتج والصق الأكواد"); const {data,error}=await sb.rpc("admin_stock_add",{p_product:p,p_codes:c}); if(error) return fail(error); alert("انضافت "+data+" كود"); stkView(); };
+  v.querySelectorAll("[data-p] .sv").forEach(b=>b.onclick=async()=>{ const id=+b.closest("[data-p]").dataset.p; const r=await sb.rpc("admin_stock_free",{p_product:id}); if(r.error) return fail(r.error);
+    $("sl").innerHTML='<div class="card"><b>الأكواد المتوفرة</b>'+((r.data||[]).map(x=>'<div class="row" style="padding:6px 0"><span dir="ltr">'+esc(x.code)+'</span><button class="gray sd" data-i="'+x.id+'">حذف</button></div>').join("")||'<div class="muted">فاضي</div>')+'</div>';
+    $("sl").querySelectorAll(".sd").forEach(d=>d.onclick=async()=>{ if(!confirm("حذف الكود؟")) return; const e=await sb.rpc("admin_stock_delete",{p_id:+d.dataset.i}); if(e.error) return fail(e.error); stkView(); }); $("sl").scrollIntoView({behavior:"smooth"}); }); }
 
 async function vfView(){
   const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
@@ -865,7 +877,7 @@ const G=[
  ["المبيعات",[["orders","الطلبات","bag","الطلبات"],["cmp","الشكاوى","alert","الشكاوى"]]],
  ["المحفظة",[["deps","طلبات الإيداع","wallet","الإيداعات"],["pm","طرق الإيداع","card","طرق الدفع"],["vf","توثيق الطرق","shield","توثيق الطرق"],["sum","الرصيد والأرباح","coins","الملخص"]]],
  ["المستخدمون",[["users","المستخدمون","users","المستخدمون"],["ban","الحظر","ban","الحظر"]]],
- ["الكتالوج",[["cats","الأقسام","grid","الأقسام"],["products","المنتجات","box","المنتجات"],["ann","الشريط والإعلان","mega","الإعلان"],["inp","نوع الإدخال","input","نوع الإدخال"],["pdesc","أوصاف المنتجات","report","أوصاف المنتجات"]]],
+ ["الكتالوج",[["cats","الأقسام","grid","الأقسام"],["products","المنتجات","box","المنتجات"],["stk","مخزون الأكواد","box","مخزون الأكواد"],["ann","الشريط والإعلان","mega","الإعلان"],["inp","نوع الإدخال","input","نوع الإدخال"],["pdesc","أوصاف المنتجات","report","أوصاف المنتجات"]]],
  ["التسعير",[["vip","مستويات الخصم","trend","VIP"],["gift","أكواد الهدايا","gift","أكواد الهدايا"],["rates","العملات","coins","العملات"]]],
  ["الدعم",[["support","الدعم المباشر","chat","الدعم المباشر"],["bc","الإشعارات","bell","إشعار جماعي"]]],
  ["المحتوى",[["welcome","رسالة الترحيب","spark","إشعار جماعي"],["home","الصفحة الرئيسية","grid","الرئيسية"]]],
