@@ -86,7 +86,7 @@ const orderTail = o => {
 const pathOf = id => { const c = catsCache.find(x=>x.id==id); return c ? (c.parent_id ? pathOf(c.parent_id)+" > " : "")+c.name : ""; };
 const catOpts = root => (root?'<option value="">قسم رئيسي (بدون أب)</option>':'<option value="">اختر القسم</option>')+catsCache.map(c=>'<option value="'+c.id+'">'+esc(pathOf(c.id))+'</option>').join("");
 
-const PM={stats:"stats",rep:"stats",orders:"orders",cmp:"orders",deps:"deposits",pm:"deposits",vf:"deposits",sum:"deposits",users:"users",ban:"users",cats:"catalog",products:"catalog",ann:"catalog",stk:"catalog",inp:"catalog",pdesc:"catalog",vip:"pricing",gift:"pricing",rates:"pricing",support:"support",bc:"support",welcome:"content",home:"content",cfg:"system",sup:"system",ui:"system",tools:"system",health:"health",issues:"health",adm:"admins"};
+const PM={stats:"stats",rep:"stats",orders:"orders",cmp:"orders",deps:"deposits",pm:"deposits",vf:"deposits",sum:"deposits",users:"users",ban:"users",cats:"catalog",products:"catalog",ann:"catalog",stk:"catalog",inp:"catalog",pdesc:"catalog",vip:"pricing",gift:"pricing",rates:"pricing",support:"support",bc:"support",welcome:"content",home:"content",cfg:"system",bot:"system",sup:"system",ui:"system",tools:"system",health:"health",issues:"health",adm:"admins"};
 window.__perms="all";
 const can=k=>{ const p=window.__perms; return p==="all" || !Array.isArray(p) || p.includes(PM[k]); };
 function show(w){ $("login").style.display = w==="login"?"block":"none"; $("app").style.display = w==="app"?"block":"none"; }
@@ -375,7 +375,7 @@ render=async function(){
     '<label class="muted">كم تساوي 1 دولار (اتركه فاضي للإخفاء عن الزبائن)</label><input class="rt" type="number" step="any" min="0" dir="ltr" value="'+esc(o[k]||"")+'"></div>'; };
   v.innerHTML='<div class="card"><b>أسعار الصرف لعرض الأسعار</b><div class="muted">الدولار دايماً موجود، والعمليات الفعلية بالدولار. العملة بتظهر للزبون بزر اختيار العملة. كل عملة فيك تعدّل اسمها ورمزها وسعرها أو تحذفها.</div></div>'+codes.map(row).join("")+
     '<button id="rsave" style="width:100%;margin:8px 0">حفظ التعديلات</button>'+
-    '<div class="card"><b>➕ إضافة عملة جديدة</b><label class="muted">الرمز (مثال: SAR)</label><input id="nc" maxlength="6" dir="ltr" placeholder="SAR"><label class="muted">الاسم</label><input id="nn" maxlength="30" placeholder="ريال سعودي"><label class="muted">الرمز اللي بيظهر بجنب السعر</label><input id="ns" maxlength="8" placeholder="ر.س"><label class="muted">كم منزلة عشرية</label><input id="nd" type="number" min="0" max="4" value="2" dir="ltr"><label class="muted">كم تساوي 1 دولار</label><input id="nr" type="number" step="any" min="0" dir="ltr" placeholder="3.75"><button id="nadd" style="width:100%;margin-top:8px">إضافة وحفظ</button></div>';
+    '<div class="card"><b>إضافة عملة جديدة</b><label class="muted">الرمز (مثال: SAR)</label><input id="nc" maxlength="6" dir="ltr" placeholder="SAR"><label class="muted">الاسم</label><input id="nn" maxlength="30" placeholder="ريال سعودي"><label class="muted">الرمز اللي بيظهر بجنب السعر</label><input id="ns" maxlength="8" placeholder="ر.س"><label class="muted">كم منزلة عشرية</label><input id="nd" type="number" min="0" max="4" value="2" dir="ltr"><label class="muted">كم تساوي 1 دولار</label><input id="nr" type="number" step="any" min="0" dir="ltr" placeholder="3.75"><button id="nadd" style="width:100%;margin-top:8px">إضافة وحفظ</button></div>';
   const collect=()=>{ const val={}, XX={}; v.querySelectorAll("[data-c]").forEach(c=>{ const k=c.dataset.c, n=parseFloat(c.querySelector(".rt").value); if(n>0) val[k]=n;
       XX[k]={l:c.querySelector(".rn").value.trim()||k, s:c.querySelector(".rs").value.trim()||k, d:Math.min(4,Math.max(0,+c.querySelector(".rd").value||0))}; });
     val._x=XX; if(H.length) val._h=H; return val; };
@@ -410,13 +410,13 @@ async function list(){
   const r=await sb.rpc("admin_support_threads"); if(tabName!=="support"||openU) return;
   if(r.error) return $("spL").innerHTML='<div class="card">'+esc(r.error.message)+'<div class="muted">تأكد أنك شغّلت ملف support.sql</div></div>';
   const L=r.data||[];
-  $("spL").innerHTML=L.length?L.map(x=>'<div class="card" data-u="'+x.user_id+'" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="ltr">'+esc(x.email||x.user_id)+'</b>'+(+x.unread>0?'<span style="background:#e01e37;color:#fff;border-radius:10px;padding:0 8px;font-weight:800">'+x.unread+'</span>':'')+'</div><div class="muted">'+(x.last_sender==="admin"?"أنت: ":"")+esc(x.last_has_image&&!x.last_body?"📷 صورة":(x.last_body||""))+' • '+tt(x.last_at)+'</div></div>').join(""):'<div class="card muted">ما في محادثات بعد.</div>';
+  $("spL").innerHTML=L.length?L.map(x=>'<div class="card" data-u="'+x.user_id+'" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="ltr">'+esc(x.email||x.user_id)+'</b>'+(+x.unread>0?'<span style="background:#e01e37;color:#fff;border-radius:10px;padding:0 8px;font-weight:800">'+x.unread+'</span>':'')+'</div><div class="muted">'+(x.last_sender==="admin"?"أنت: ":"")+esc(x.last_has_image&&!x.last_body?"صورة":(x.last_body||""))+' • '+tt(x.last_at)+'</div></div>').join(""):'<div class="card muted">ما في محادثات بعد.</div>';
   $("spL").querySelectorAll("[data-u]").forEach(c=>c.onclick=()=>thread(c.dataset.u,(L.find(x=>x.user_id===c.dataset.u)||{}).email));
   tm=setInterval(()=>{ if(tabName==="support"&&!openU&&!document.hidden) list(); },10000);
 }
 async function thread(uid,email){
   openU=uid; clearInterval(tm); const v=$("view");
-  v.innerHTML='<div class="card"><button id="spBk" class="gray">‹ رجوع للمحادثات</button> <b dir="ltr">'+esc(email||uid)+'</b></div><div id="spM" style="display:flex;flex-direction:column;gap:8px;padding:6px 0"></div><div class="card"><textarea id="spT" rows="2" maxlength="2000" placeholder="اكتب الرد..."></textarea><div style="display:flex;gap:8px"><button id="spA" class="gray" style="flex:1">📎 صورة</button><button id="spS" style="flex:3">إرسال</button></div><input type="file" id="spF" accept="image/*" hidden></div>';
+  v.innerHTML='<div class="card"><button id="spBk" class="gray">‹ رجوع للمحادثات</button> <b dir="ltr">'+esc(email||uid)+'</b></div><div id="spM" style="display:flex;flex-direction:column;gap:8px;padding:6px 0"></div><div class="card"><textarea id="spT" rows="2" maxlength="2000" placeholder="اكتب الرد..."></textarea><div style="display:flex;gap:8px"><button id="spA" class="gray" style="flex:1">صورة</button><button id="spS" style="flex:3">إرسال</button></div><input type="file" id="spF" accept="image/*" hidden></div>';
   $("spBk").onclick=()=>{ clearInterval(tm); list(); };
   let n=-1;
   async function load(){
@@ -511,15 +511,19 @@ async function uiView(){
 
 async function stkView(){
   const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
-  const [pr,sm,cf]=await Promise.all([sb.from("products").select("id,name,game,supplier_product_id").order("game").order("name").limit(3000), sb.rpc("admin_stock_summary"), sb.from("settings").select("value").eq("key","stock_products").maybeSingle()]);
+  const [pr,sm,cf]=await Promise.all([sb.from("products").select("id,name,game,category_id,supplier_product_id").order("game").order("name").limit(5000), sb.rpc("admin_stock_summary"), sb.from("settings").select("value").eq("key","stock_products").maybeSingle()]);
   if(pr.error) return fail(pr.error); if(sm.error) return fail(sm.error);
-  const allP=pr.data||[], games=[...new Set(allP.map(p=>p.game||"").filter(Boolean))];
+  const cr=await sb.from("categories").select("id,parent_id,name"); const CT=cr.data||[];
+  const cpath=id=>{ let s="",c=CT.find(x=>x.id==id),g=0; while(c&&g++<8){ s+=" "+c.name; c=CT.find(x=>x.id==c.parent_id); } return s; };
+  const GM=[["فري فاير",/free\s*-?\s*fire|فري\s*فاير|فرى\s*فاير|فري فاير|جواهر|diamond/i],["ببجي",/pubg|ببجي|بوبجي|\buc\b|شدات/i]];
+  const gameOf=p=>{ const s=(p.game||"")+" "+p.name+" "+cpath(p.category_id); for(const g of GM){ if(g[1].test(s)) return g[0]; } return ""; };
+  const allP=(pr.data||[]).map(p=>Object.assign({},p,{game:gameOf(p)})).filter(p=>p.game), games=["فري فاير","ببجي"];
   let sel=[]; try{ sel=JSON.parse((cf.data||{}).value||"[]").map(Number); }catch(e){}
   const persist=async()=>{ const {error}=await sb.from("settings").upsert({key:"stock_products",value:JSON.stringify(sel)}); if(error) fail(error); };
   const nm=p=>esc((p.game||"")+" — "+p.name);
-  v.innerHTML='<div class="card"><b>1) اختار المنتجات اللي بدك تحط لها أكواد</b><div class="muted">دوّر على اللعبة (مثلاً فري فاير) وفعّل المنتجات اللي بدك إياها بس. الباقي ما رح يطلع لك.</div><input id="sq" placeholder="🔍 ابحث: فري فاير، ببجي، 60 UC…"><select id="sg"><option value="">اختار اللعبة / القسم</option>'+games.map(g=>'<option>'+esc(g)+'</option>').join("")+'</select><div id="sres" class="muted" style="margin-top:8px">اختار لعبة أو اكتب بالبحث لتظهر المنتجات</div></div>'+
+  v.innerHTML='<div class="card"><b>1) اختار المنتجات اللي بدك تحط لها أكواد</b><div class="muted">هون بيطلع بس فري فاير وببجي. اختار اللعبة وفعّل الباقات اللي بدك تحط لها أكواد.</div><input id="sq" placeholder="ابحث: 60 UC، 100 جوهرة…"><select id="sg"><option value="">اختار اللعبة / القسم</option>'+games.map(g=>'<option>'+esc(g)+'</option>').join("")+'</select><div id="sres" class="muted" style="margin-top:8px">اختار لعبة أو اكتب بالبحث لتظهر المنتجات</div></div>'+
    '<div class="card"><b>2) إضافة أكواد</b><div class="muted">بتظهر هون المنتجات اللي فعّلتها بس. الصق الأكواد كود بكل سطر. أول ما حدا يشتري بيطلعله كود منها فوراً، وإذا خلصت بيرجع الطلب للمزود تلقائياً.</div><select id="sp"></select><textarea id="sc" rows="6" style="width:100%;direction:ltr" placeholder="CODE-1&#10;CODE-2&#10;CODE-3"></textarea><button id="sa" style="width:100%">إضافة الأكواد</button></div>'+
-   '<div class="card"><b>المخزون الحالي</b></div>'+((sm.data||[]).length?(sm.data||[]).map(x=>'<div class="card row" data-p="'+x.product_id+'"><div><b>'+esc(x.name)+'</b><div class="muted">'+esc(x.game||"")+' • متوفر: '+x.free+' • انباع: '+x.sold+'</div></div><div><button class="gray sv">عرض الأكواد</button></div></div>').join(""):'<div class="muted">ما في أكواد مضافة</div>')+'<div id="sl"></div>';
+   '<div class="card"><b>المخزون الحالي</b></div>'+((sm.data||[]).filter(x=>allP.some(p=>p.id==x.product_id)).length?(sm.data||[]).filter(x=>allP.some(p=>p.id==x.product_id)).map(x=>'<div class="card row" data-p="'+x.product_id+'"><div><b>'+esc(x.name)+'</b><div class="muted">'+esc(x.game||"")+' • متوفر: '+x.free+' • انباع: '+x.sold+'</div></div><div><button class="gray sv">عرض الأكواد</button></div></div>').join(""):'<div class="muted">ما في أكواد مضافة</div>')+'<div id="sl"></div>';
   const fillSp=()=>{ const L=allP.filter(p=>sel.includes(p.id)); $("sp").innerHTML='<option value="">— اختار المنتج ('+L.length+') —</option>'+L.map(p=>'<option value="'+p.id+'">'+nm(p)+'</option>').join(""); };
   const showRes=()=>{ const q=$("sq").value.trim().toLowerCase(), g=$("sg").value; const box=$("sres");
     if(!q&&!g){ box.textContent="اختار لعبة أو اكتب بالبحث لتظهر المنتجات"; return; }
@@ -710,16 +714,16 @@ async function repView(days){
 /* تنبيه صوتي */
 let on = false, last = null, ctx = null; try{ on = localStorage.getItem("u0_snd")==="1"; }catch(e){}
 const ab = document.createElement("button"); ab.className = "gray"; ab.style.cssText = "margin-top:10px;width:100%"; $("out").before(ab);
-const txt = ()=>ab.textContent = on ? "🔔 التنبيه الصوتي: مفعّل" : "🔕 التنبيه الصوتي: متوقف";
+const txt = ()=>ab.textContent = on ? "التنبيه الصوتي: مفعّل" : "التنبيه الصوتي: متوقف";
 function beep(){ try{ ctx = ctx||new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); [0,.3].forEach(t=>{ const o = ctx.createOscillator(), g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = .15; o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+.2); }); }catch(e){} }
 ab.onclick = ()=>{ on = !on; last = null; try{ localStorage.setItem("u0_snd",on?"1":"0"); }catch(e){} if(on) beep(); txt(); }; txt();
 async function poll(){
   if(!on || $("app").style.display!=="block") return;
   try{ const [a,b] = await Promise.all([sb.from("orders").select("id",{count:"exact",head:true}).eq("status","pending"), sb.from("deposits").select("id",{count:"exact",head:true}).in("status",["pending","review"])]);
-    const n = (a.count||0)+(b.count||0); if(last!==null && n>last){ beep(); document.title = "🔔 جديد! | لوحة الإدارة"; } last = n; }catch(e){}
+    const n = (a.count||0)+(b.count||0); if(last!==null && n>last){ beep(); document.title = "جديد! | لوحة الإدارة"; } last = n; }catch(e){}
 }
 setInterval(poll,30000); setTimeout(poll,5000);
-document.addEventListener("click",()=>{ if(document.title.indexOf("🔔")===0) document.title = "لوحة الإدارة | ULTRA STORE"; });
+document.addEventListener("click",()=>{ if(document.title.indexOf("")===0) document.title = "لوحة الإدارة | ULTRA STORE"; });
 })();
 
 /* ===== بحث وفلتر الطلبات ===== */
@@ -762,13 +766,13 @@ async function aiView(){
   const ids = [...new Set([...rejU.map(e=>e[0]),...burst.map(e=>e[0]),...depU.map(e=>e[0]),...shared.flatMap(e=>[...e[1]])])].filter(Boolean), em = {};
   if(ids.length){ const r = await sb.from("profiles").select("id,email").in("id",ids.slice(0,200)); (r.data||[]).forEach(x=>em[x.id] = x.email); }
   const E = u=>'<span dir="ltr">'+esc(em[u]||u)+'</span>';
-  const sec = (t,rows)=>'<div class="card"><b>'+t+'</b>'+(rows.length?rows.map(r=>'<div style="padding:4px 0">'+r+'</div>').join(""):'<div class="muted">لا شيء مريب ✅</div>')+'</div>';
-  v.innerHTML = '<div class="card"><b>⏱ الانتظار الآن</b><br>طلبات قيد التنفيذ: <b>'+pend.length+'</b> • متأخرة أكثر من 30 دقيقة: <b style="color:'+(late?"#ff4d63":"inherit")+'">'+late+'</b>'+(pend.length?'<br>الأقدم ينتظر منذ <b>'+Math.round(Math.max(...pend))+'</b> دقيقة':'')+'</div>'+
-   '<div class="card"><b>🔥 ساعات الذروة (آخر 30 يوم)</b><div class="muted" style="margin:4px 0 8px">أكثر ساعة نشاطاً: <b>'+bh+':00</b> — كن متواجداً وجهّز العروض فيها</div>'+heat+'</div>'+
-   sec("🚩 ID لاعب مستخدم من 3 حسابات أو أكثر",shared.map(e=>'<span dir="ltr">'+esc(e[0])+'</span> — '+[...e[1]].slice(0,4).map(E).join("، "))) +
-   sec("🚩 نسبة رفض عالية (60%+ مع 3 طلبات)",rejU.map(e=>E(e[0])+' — '+e[1].rej+'/'+e[1].n)) +
-   sec("🚩 5 طلبات أو أكثر خلال 10 دقائق",burst.map(e=>E(e[0]))) +
-   sec("🚩 3 إيداعات مرفوضة أو أكثر",depU.map(e=>E(e[0])+' — '+e[1]));
+  const sec = (t,rows)=>'<div class="card"><b>'+t+'</b>'+(rows.length?rows.map(r=>'<div style="padding:4px 0">'+r+'</div>').join(""):'<div class="muted">لا شيء مريب </div>')+'</div>';
+  v.innerHTML = '<div class="card"><b>الانتظار الآن</b><br>طلبات قيد التنفيذ: <b>'+pend.length+'</b> • متأخرة أكثر من 30 دقيقة: <b style="color:'+(late?"#ff4d63":"inherit")+'">'+late+'</b>'+(pend.length?'<br>الأقدم ينتظر منذ <b>'+Math.round(Math.max(...pend))+'</b> دقيقة':'')+'</div>'+
+   '<div class="card"><b>ساعات الذروة (آخر 30 يوم)</b><div class="muted" style="margin:4px 0 8px">أكثر ساعة نشاطاً: <b>'+bh+':00</b> — كن متواجداً وجهّز العروض فيها</div>'+heat+'</div>'+
+   sec("ID لاعب مستخدم من 3 حسابات أو أكثر",shared.map(e=>'<span dir="ltr">'+esc(e[0])+'</span> — '+[...e[1]].slice(0,4).map(E).join("، "))) +
+   sec("نسبة رفض عالية (60%+ مع 3 طلبات)",rejU.map(e=>E(e[0])+' — '+e[1].rej+'/'+e[1].n)) +
+   sec("5 طلبات أو أكثر خلال 10 دقائق",burst.map(e=>E(e[0]))) +
+   sec("3 إيداعات مرفوضة أو أكثر",depU.map(e=>E(e[0])+' — '+e[1]));
 }
 })();
 
@@ -785,8 +789,8 @@ addTab("إشعار جماعي","bc",async function bc(){
   load(); const v = $("view");
   const [c,h,w] = await Promise.all([sb.from("push_subscriptions").select("id",{count:"exact",head:true}), sb.from("push_broadcasts").select("title,sent,target,created_at").order("id",{ascending:false}).limit(10), sb.from("settings").select("value").eq("key","welcome").maybeSingle()]);
   let wl = {}; try{ wl = JSON.parse(w.data.value)||{}; }catch(e){}
-  v.innerHTML = '<div class="card"><b>📣 إشعار جماعي</b><div class="muted">الأجهزة المشتركة: <b>'+(c.count||0)+'</b></div><input id="bt" maxlength="80" placeholder="العنوان (مثال: عرض اليوم 🔥)"><textarea id="bb" rows="3" maxlength="300" placeholder="نص الإشعار"></textarea><input id="be" dir="ltr" placeholder="إيميل زبون معيّن (فاضي = للجميع)"><button id="bs" style="width:100%">إرسال</button></div>'+
-   '<div class="card"><b>👋 نافذة الترحيب</b><div class="muted">النافذة يلي بتطلع للزبون أول ما يفوت عالموقع. عدّل كل كلمة فيها متل ما بدك.</div>'+
+  v.innerHTML = '<div class="card"><b>إشعار جماعي</b><div class="muted">الأجهزة المشتركة: <b>'+(c.count||0)+'</b></div><input id="bt" maxlength="80" placeholder="العنوان (مثال: عرض اليوم )"><textarea id="bb" rows="3" maxlength="300" placeholder="نص الإشعار"></textarea><input id="be" dir="ltr" placeholder="إيميل زبون معيّن (فاضي = للجميع)"><button id="bs" style="width:100%">إرسال</button></div>'+
+   '<div class="card"><b>نافذة الترحيب</b><div class="muted">النافذة يلي بتطلع للزبون أول ما يفوت عالموقع. عدّل كل كلمة فيها متل ما بدك.</div>'+
    '<label class="muted">اسم المتجر (فوق)</label><input id="wbr" maxlength="40" placeholder="ULTRA STORE" value="'+esc(wl.brand||"")+'">'+
    '<label class="muted">العنوان (أبيض)</label><input id="wt" maxlength="120" placeholder="أهلاً وسهلاً بكم ." value="'+esc(wl.t||"")+'">'+
    '<label class="muted">النص (أحمر)</label><textarea id="wb" rows="4" maxlength="600" placeholder="اكتب رسالتك هون">'+esc(wl.b||"")+'</textarea>'+
@@ -819,7 +823,7 @@ addTab("إشعار جماعي","bc",async function bc(){
 
 addTab("أكواد الهدايا","gift",async function gift(){
   load(); const v = $("view"), r = await sb.from("gift_codes").select("*").order("created_at",{ascending:false}).limit(60); if(r.error) return fail(r.error);
-  v.innerHTML = '<div class="card"><b>🎁 كود جديد</b><input id="ga" type="number" step="0.01" placeholder="المبلغ بالدولار"><input id="gu" type="number" placeholder="عدد مرات الاستخدام (كل شخص مرة وحدة)" value="1"><input id="gk" dir="ltr" placeholder="الكود (فاضي = توليد تلقائي)"><button id="gs" style="width:100%">إنشاء</button></div>'+
+  v.innerHTML = '<div class="card"><b>كود جديد</b><input id="ga" type="number" step="0.01" placeholder="المبلغ بالدولار"><input id="gu" type="number" placeholder="عدد مرات الاستخدام (كل شخص مرة وحدة)" value="1"><input id="gk" dir="ltr" placeholder="الكود (فاضي = توليد تلقائي)"><button id="gs" style="width:100%">إنشاء</button></div>'+
    (r.data||[]).map(x=>'<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b dir="ltr">'+esc(x.code)+'</b><div class="muted">'+x.amount+' $ • '+x.used+'/'+x.max_uses+(x.active?'':' • موقوف')+'</div></div><div><button class="gray" data-t="'+esc(x.code)+'" data-a="'+(x.active?0:1)+'">'+(x.active?'إيقاف':'تفعيل')+'</button> <button class="gray" data-d="'+esc(x.code)+'">حذف</button></div></div>').join("");
   $("gs").onclick = async ()=>{ const a = +$("ga").value, u = +$("gu").value||1; if(!(a>0)) return alert("اكتب المبلغ");
     const code = ($("gk").value.trim()||Math.random().toString(36).slice(2,10)).toUpperCase(); const {error} = await sb.from("gift_codes").insert({code,amount:a,max_uses:u}); if(error) return fail(error); alert("تم إنشاء الكود: "+code); gift(); };
@@ -830,7 +834,7 @@ addTab("أكواد الهدايا","gift",async function gift(){
 addTab("الحظر","ban",async function ban(q){
   load(); const v = $("view"); q = typeof q==="string" ? q : "";
   let s = sb.from("profiles").select("id,email,banned").limit(20); s = q ? s.ilike("email","%"+q+"%") : s.eq("banned",true); const r = await s; if(r.error) return fail(r.error);
-  v.innerHTML = '<div class="card"><b>⛔ حظر مستخدم</b><div class="muted">المحظور ما بيقدر يشتري ولا يرسل إيداع. ابحث بالإيميل:</div><input id="bq" dir="ltr" value="'+esc(q)+'" placeholder="email"><button id="bg" style="width:100%">بحث</button></div><div class="muted" style="margin:6px 0">'+(q?'نتائج البحث':'المحظورون حالياً')+'</div>'+
+  v.innerHTML = '<div class="card"><b>حظر مستخدم</b><div class="muted">المحظور ما بيقدر يشتري ولا يرسل إيداع. ابحث بالإيميل:</div><input id="bq" dir="ltr" value="'+esc(q)+'" placeholder="email"><button id="bg" style="width:100%">بحث</button></div><div class="muted" style="margin:6px 0">'+(q?'نتائج البحث':'المحظورون حالياً')+'</div>'+
    ((r.data||[]).map(x=>'<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span dir="ltr">'+esc(x.email)+'</span><button class="gray" data-u="'+x.id+'" data-b="'+(x.banned?0:1)+'">'+(x.banned?'رفع الحظر':'حظر')+'</button></div>').join("")||'<div class="muted">لا نتائج</div>');
   $("bg").onclick = ()=>ban($("bq").value.trim());
   v.querySelectorAll("[data-u]").forEach(b=>b.onclick = async ()=>{ if(b.dataset.b==="1" && !confirm("حظر هذا المستخدم؟")) return; const {error} = await sb.from("profiles").update({banned:b.dataset.b==="1"}).eq("id",b.dataset.u); if(error) return fail(error); ban(q); });
@@ -839,7 +843,7 @@ addTab("الحظر","ban",async function ban(q){
 addTab("الشكاوى","cmp",async function cmp(){
   load(); const v = $("view"), r = await sb.from("complaints").select("*").order("id",{ascending:false}).limit(60); if(r.error) return fail(r.error);
   const L = (r.data||[]).sort((a,b)=>(a.status==="open"?0:1)-(b.status==="open"?0:1)), em = await emails(L.map(x=>x.user_id));
-  v.innerHTML = L.map(x=>'<div class="card"><b>'+(x.status==="open"?"⏳ مفتوحة":"✅ مغلقة")+'</b> <span class="muted">#'+x.id+' • <span dir="ltr">'+esc(em[x.user_id]||x.user_id)+'</span>'+(x.order_ref?' • طلب #'+esc(x.order_ref):'')+' • '+dt(x.created_at)+'</span><div style="margin:6px 0">'+esc(x.message)+'</div>'+
+  v.innerHTML = L.map(x=>'<div class="card"><b>'+(x.status==="open"?"مفتوحة":"مغلقة")+'</b> <span class="muted">#'+x.id+' • <span dir="ltr">'+esc(em[x.user_id]||x.user_id)+'</span>'+(x.order_ref?' • طلب #'+esc(x.order_ref):'')+' • '+dt(x.created_at)+'</span><div style="margin:6px 0">'+esc(x.message)+'</div>'+
     (x.status==="open"?'<textarea data-r="'+x.id+'" rows="2" placeholder="اكتب الرد (بيوصل للزبون كإشعار)"></textarea><button data-s="'+x.id+'" style="width:100%">رد وإغلاق</button>':'<div class="muted">الرد: '+esc(x.reply||"-")+'</div>')+'</div>').join("")||'<div class="muted">لا شكاوى</div>';
   v.querySelectorAll("[data-s]").forEach(b=>b.onclick = async ()=>{ const t = v.querySelector('[data-r="'+b.dataset.s+'"]').value.trim(); if(!t) return alert("اكتب الرد");
     const {error} = await sb.from("complaints").update({reply:t,status:"closed"}).eq("id",b.dataset.s); if(error) return fail(error); cmp(); });
@@ -892,7 +896,7 @@ const G=[
  ["التسعير",[["vip","مستويات الخصم","trend","VIP"],["gift","أكواد الهدايا","gift","أكواد الهدايا"],["rates","العملات","coins","العملات"]]],
  ["الدعم",[["support","الدعم المباشر","chat","الدعم المباشر"],["bc","الإشعارات","bell","إشعار جماعي"]]],
  ["المحتوى",[["welcome","رسالة الترحيب","spark","إشعار جماعي"],["home","الصفحة الرئيسية","grid","الرئيسية"]]],
- ["النظام",[["cfg","إعدادات التطبيق","gear","الموقع"],["sup","ربط المزودين","link","المزوّد"],["ui","تصميم ونصوص الموقع","gear","تصميم"],["tools","أدوات وصيانة","wrench","أدوات"],["adm","إدارة الأدمن","shield"]]]
+ ["النظام",[["cfg","إعدادات التطبيق","gear","الموقع"],["bot","بوت التيليجرام","link","بوت التيليجرام"],["sup","ربط المزودين","link","المزوّد"],["ui","تصميم ونصوص الموقع","gear","تصميم"],["tools","أدوات وصيانة","wrench","أدوات"],["adm","إدارة الأدمن","shield"]]]
 ];
 const ALL=[]; G.forEach(g=>g[1].forEach(x=>ALL.push({k:x[0],n:x[1],i:x[2],b:x[3],g:g[0]})));
 
@@ -979,6 +983,29 @@ if(s0.k==="stats") tabName="stats"; else { tabName = s0.k==="welcome" ? "bc" : s
 })();
 </script>
 <script>
+/* ===== بوت التيليجرام: اسم المستخدم قابل للتعديل من اللوحة ===== */
+(function(){
+const bar=document.querySelector(".tabs"); if(!bar) return;
+const b=document.createElement("button"); b.textContent="بوت التيليجرام"; b.dataset.t="bot"; bar.appendChild(b);
+b.onclick=()=>{ tabName="bot"; document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); };
+const _r=render; render=async function(){ if(tabName!=="bot") return _r(); return botView(); };
+const STY='padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%';
+async function botView(){
+  const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
+  const r=await sb.from("settings").select("value").eq("key","bot_user").maybeSingle();
+  let u=""; try{ u=String(r.data.value||""); }catch(e){}
+  v.innerHTML='<div class="card"><b>بوت التيليجرام</b>'+
+    '<div class="muted" style="line-height:1.9;margin:8px 0">اسم المستخدم بتاع البوت بلا @. بيظهر عند الزبون بصفحة «الشراء عبر البوت» وبالزر يلي بيفتح البوت.</div>'+
+    '<input id="bu" dir="ltr" placeholder="مثال: ULTRA_STORE_bot" style="'+STY+'">'+
+    '<div id="bpv" class="muted" style="margin-top:6px"></div>'+
+    '<button id="bus" style="margin-top:12px;padding:10px 18px;border-radius:12px;border:1px solid var(--main);background:var(--main);color:#fff;font-weight:700;cursor:pointer">حفظ</button></div>';
+  const draw=()=>{ const x=$("bu").value.trim().replace(/^@/,""); $("bpv").textContent = x ? "الرابط: https://t.me/"+x : "ما في اسم محطوط بعد."; };
+  $("bu").value=u; draw(); $("bu").oninput=draw;
+  $("bus").onclick=async()=>{ const val=$("bu").value.trim().replace(/^@/,""); const {error}=await sb.from("settings").upsert({key:"bot_user",value:val}); if(error) return fail(error); alert("تم الحفظ"); };
+}
+})();
+</script>
+<script>
 /* ===== أوصاف المنتجات (مع تلوين الكلمات) ===== */
 (function(){
 const bar=document.querySelector(".tabs"); if(!bar) return;
@@ -992,13 +1019,13 @@ async function view(){
   const [c,p,s]=await Promise.all([sb.from("categories").select("id,parent_id,name").order("sort").order("id"), sb.from("products").select("id,name,category_id").order("sort").limit(3000), sb.from("settings").select("value").eq("key","pdesc").maybeSingle()]);
   if(c.error) return fail(c.error); let D={}; try{ D=JSON.parse(s.data.value)||{}; }catch(e){}
   const cats=c.data||[], prods=p.data||[]; const path=id=>{ const a=[]; let x=cats.find(y=>y.id===id); while(x){ a.unshift(x.name); x=cats.find(y=>y.id===x.parent_id); } return a.join(" › "); };
-  v.innerHTML='<div class="card"><b>📝 وصف المنتج يلي بيظهر للزبون</b>'+HELP+'<input id="pdq" placeholder="ابحث عن منتج أو قسم..."><div id="pdl"></div></div>';
+  v.innerHTML='<div class="card"><b>وصف المنتج يلي بيظهر للزبون</b>'+HELP+'<input id="pdq" placeholder="ابحث عن منتج أو قسم..."><div id="pdl"></div></div>';
   const draw=()=>{ const q=$("pdq").value.trim().toLowerCase();
-    const items=cats.map(x=>({k:"c"+x.id,n:"📁 "+path(x.id)+" (كل منتجات القسم)"})).concat(prods.map(x=>({k:"p"+x.id,n:"🛒 "+path(x.category_id)+" › "+x.name})));
+    const items=cats.map(x=>({k:"c"+x.id,n:""+path(x.id)+" (كل منتجات القسم)"})).concat(prods.map(x=>({k:"p"+x.id,n:""+path(x.category_id)+" › "+x.name})));
     const list=items.filter(i=>q ? i.n.toLowerCase().includes(q) : D[i.k]).slice(0,40);
-    $("pdl").innerHTML=(list.length?"":'<div class="muted">'+(q?"ما في نتائج":"اكتب بالبحث لتختار منتج")+'</div>')+list.map(i=>'<div class="card" data-k="'+i.k+'"><b style="font-size:13px">'+esc(i.n)+(D[i.k]?' ✅':'')+'</b><textarea rows="5" style="font-size:12.5px">'+esc(D[i.k]||"")+'</textarea><div class="pv muted" style="font-size:12px;white-space:pre-wrap;line-height:1.9;border:1px dashed #444;border-radius:10px;padding:8px;margin:6px 0">'+prev(D[i.k])+'</div><button class="sv" style="width:100%">حفظ الوصف</button></div>').join("");
+    $("pdl").innerHTML=(list.length?"":'<div class="muted">'+(q?"ما في نتائج":"اكتب بالبحث لتختار منتج")+'</div>')+list.map(i=>'<div class="card" data-k="'+i.k+'"><b style="font-size:13px">'+esc(i.n)+(D[i.k]?' ':'')+'</b><textarea rows="5" style="font-size:12.5px">'+esc(D[i.k]||"")+'</textarea><div class="pv muted" style="font-size:12px;white-space:pre-wrap;line-height:1.9;border:1px dashed #444;border-radius:10px;padding:8px;margin:6px 0">'+prev(D[i.k])+'</div><button class="sv" style="width:100%">حفظ الوصف</button></div>').join("");
     $("pdl").querySelectorAll("[data-k]").forEach(d=>{ const ta=d.querySelector("textarea"); ta.oninput=()=>d.querySelector(".pv").innerHTML=prev(ta.value);
-      d.querySelector(".sv").onclick=async()=>{ const t=ta.value.trim(); if(t) D[d.dataset.k]=t; else delete D[d.dataset.k]; const {error}=await sb.from("settings").upsert({key:"pdesc",value:JSON.stringify(D)}); if(error) return fail(error); alert("تم الحفظ ✅"); }; }); };
+      d.querySelector(".sv").onclick=async()=>{ const t=ta.value.trim(); if(t) D[d.dataset.k]=t; else delete D[d.dataset.k]; const {error}=await sb.from("settings").upsert({key:"pdesc",value:JSON.stringify(D)}); if(error) return fail(error); alert("تم الحفظ "); }; }); };
   $("pdq").oninput=draw; draw();
 }
 })();

@@ -1,5 +1,5 @@
-// ULTRA0 STORE - service worker: صفحة جديدة دايماً + إشعارات النظام
-const V = "u0-v42";
+// ULTRA STORE - service worker: صفحة جديدة دايماً + إشعارات النظام
+const V = "u0-v43";
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -16,8 +16,8 @@ self.addEventListener("fetch", e => {
 });
 self.addEventListener("push", e => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: "ULTRA0 STORE", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "ULTRA0 STORE", {
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: "ULTRA STORE", body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "ULTRA STORE", {
     body: d.body || "", icon: "./icon-192.png", badge: "./icon-192.png",
     tag: d.tag || undefined, data: { url: d.url || "./" }, dir: "rtl", lang: "ar"
   }));
