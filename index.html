@@ -3,10 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ULTRA STORE</title>
+<title>ULTRA STORE | شحن ألعاب وبطاقات رقمية في سوريا</title>
+<link rel="canonical" href="https://ultra0store.github.io/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:url" content="https://ultra0store.github.io/">
+<meta property="og:site_name" content="ULTRA STORE">
+<meta property="og:locale" content="ar_SY">
+<meta property="og:image" content="https://ultra0store.github.io/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ULTRA STORE | شحن ألعاب وبطاقات رقمية في سوريا">
+<meta name="twitter:description" content="ULTRA STORE متجر شحن ألعاب وبطاقات رقمية وخدمات: شحن ببجي وفري فاير وتطبيقات وعملات وبطاقات بأسعار منافسة وتنفيذ فوري ودعم مباشر.">
+<!-- google-site-verification: ضع هون وسم التحقق من Search Console -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"ULTRA STORE","url":"https://ultra0store.github.io/","inLanguage":"ar"},{"@type":"Organization","name":"ULTRA STORE","url":"https://ultra0store.github.io/","logo":"https://ultra0store.github.io/icon-512.png"}]}</script>
 <link rel="manifest" href="manifest.json">
-<meta property="og:title" content="ULTRA STORE">
-<meta property="og:description" content="شحن ألعاب وبطاقات رقمية وخدمات بأسعار منافسة">
+<meta property="og:title" content="ULTRA STORE | شحن ألعاب وبطاقات رقمية في سوريا">
+<meta property="og:description" content="ULTRA STORE متجر شحن ألعاب وبطاقات رقمية وخدمات: شحن ببجي وفري فاير وتطبيقات وعملات وبطاقات بأسعار منافسة وتنفيذ فوري ودعم مباشر.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0a0003">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,7 +25,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ULTRA STORE">
-<meta name="description" content="ULTRA STORE - شحن ألعاب وبطاقات رقمية وخدمات بأسعار منافسة">
+<meta name="description" content="ULTRA STORE متجر شحن ألعاب وبطاقات رقمية وخدمات: شحن ببجي وفري فاير وتطبيقات وعملات وبطاقات بأسعار منافسة وتنفيذ فوري ودعم مباشر.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--card:#110709;--card2:#1c0a0d;--line:#3a1217;--main:#b3001b;--main2:#e01e37;--text:#f6ecec;--muted:#a58b8e;--sheet:#070304;--head:rgba(0,0,0,.92);
@@ -507,6 +518,8 @@ header .logo .hlogo{height:30px;width:auto;flex:none;filter:drop-shadow(0 0 6px 
 </style>
 </head>
 <body class="sk">
+<noscript><div style="padding:24px;font-family:sans-serif;text-align:center;color:#fff;background:#000"><h1>ULTRA STORE</h1><p>متجر شحن ألعاب وبطاقات رقمية وخدمات: ببجي، فري فاير، تطبيقات، عملات وبطاقات بأسعار منافسة وتنفيذ فوري.</p><p>فعّل جافاسكربت لعرض المتجر.</p></div></noscript>
+
 
 <script>
 /* v12: إخفاء هيكل التحميل + قياس ارتفاع الهيدر */
@@ -1258,8 +1271,8 @@ document.addEventListener("click", e => { if(!e.target.closest("#menu") && !e.ta
   const L = [["ig","انستغرام",IG,"linear-gradient(45deg,#f59e0b,#e1306c 52%,#7c3aed)",""],["wa","واتساب","https://wa.me/"+WA_MAIN,"linear-gradient(145deg,#2ee073,#128c3e)",""],["wa","واتساب 2","https://wa.me/"+WA_SECOND,"linear-gradient(145deg,#25c964,#0f7a36)","2"],["wa","قناة واتساب",WA_CHANNEL,"linear-gradient(145deg,#1fb86a,#0c6b3a)",""],["tg","تيليجرام",TG_CHANNEL,"linear-gradient(145deg,#37b9f5,#1e88c7)",""]];
   m.innerHTML = L.map(x=>'<a href="'+x[2]+'" target="_blank" rel="noopener" style="--c:'+x[3]+'" aria-label="'+x[1]+'" title="'+x[1]+'"><i><img src="'+LOGO[x[0]]+'" alt=""></i>'+(x[4]?'<em>'+x[4]+'</em>':'')+'</a>').join("");
   document.body.appendChild(m);
-  const close = ()=>{ m.classList.remove("show"); $("fab").innerHTML = ico("chat",26); }; $("fab").innerHTML = ico("chat",26);
-  $("fab").onclick = e=>{ e.stopPropagation(); const o = m.classList.toggle("show"); $("fab").innerHTML = o ? ico("x",24) : ico("chat",26); };
+  const close = ()=>{ m.classList.remove("show"); $("fab").classList.remove("o"); $("fab").innerHTML = ico("chat",26); }; $("fab").innerHTML = ico("chat",26);
+  $("fab").onclick = e=>{ e.stopPropagation(); const o = m.classList.toggle("show"); $("fab").classList.toggle("o",o); $("fab").innerHTML = o ? ico("x",24) : ico("chat",26); };
   document.addEventListener("click", e=>{ if(m.classList.contains("show") && !m.contains(e.target)) close(); });
 })();
 
@@ -2983,7 +2996,7 @@ header .login{order:3}.bal{order:3}
 <div id="upd"><div class="uc"><div class="ur"></div><b>جاري تحديث المتجر</b><div class="uv" id="updV"></div><div class="us" id="updS"></div><div class="ub"><i id="updB"></i></div></div></div>
 <script>
 /* ===== رقم الإصدار: غيّره مع كل رفع جديد ===== */
-const APP_VER = "1.2";
+const APP_VER = "1.3";
 (function(){
 const S=(p,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const IX={x:'<path d="M6 6l12 12M18 6L6 18"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bad:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',warn:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'};
@@ -3091,5 +3104,27 @@ async function chk(){
 if(!/^(id-preview|preview)/.test(location.hostname)){ setTimeout(chk,2500); setInterval(chk,90000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) chk(); }); }
 })();
 </script>
+<style id="fabMayar">
+/* ===== أزرار التواصل: نفس حركة وتنسيق ميار ===== */
+.fab,.supfab{width:52px!important;height:52px!important;left:18px!important;border-radius:50%!important;border:1.5px solid rgba(255,90,110,.45)!important;background:radial-gradient(circle at 30% 25%,#e01e37,#a30018 70%)!important;color:#fff!important;box-shadow:0 8px 22px rgba(179,0,27,.5),0 0 0 4px rgba(179,0,27,.12)!important;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .2s ease,box-shadow .2s ease}
+.fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+.supfab{bottom:calc(154px + env(safe-area-inset-bottom,0px))!important}
+.fab:active,.supfab:active{transform:scale(.9)!important}
+.fab svg{width:24px!important;height:24px!important}
+.fab svg,.fab.o svg{animation:fabIc .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes fabIc{0%{transform:rotate(-200deg) scale(.2);opacity:0}100%{transform:none;opacity:1}}
+.supfab .on{top:2px!important;right:2px!important;width:13px;height:13px;border:2px solid #7a0012!important;background:#22e06b!important;box-shadow:0 0 0 0 rgba(34,224,107,.6);animation:onp 1.8s infinite}
+@keyframes onp{70%{box-shadow:0 0 0 7px rgba(34,224,107,0)}100%{box-shadow:0 0 0 0 rgba(34,224,107,0)}}
+.supfab .bd{background:#fff!important;color:#a30018!important;top:-4px!important;left:-4px!important}
+.fabmenu{display:flex!important;flex-direction:column;gap:9px!important;left:24px!important;bottom:calc(216px + env(safe-area-inset-bottom,0px))!important;visibility:hidden;pointer-events:none;transition:visibility 0s .35s}
+.fabmenu.show{visibility:visible;pointer-events:auto;transition:none}
+.fabmenu a{width:40px!important;height:40px!important;border:0!important;opacity:0;transform:translateY(46px) scale(.2);transition:transform .22s ease,opacity .18s ease;box-shadow:0 5px 14px rgba(0,0,0,.5)!important}
+.fabmenu.show a{opacity:1;transform:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .2s ease}
+.fabmenu a img{width:22px!important;height:22px!important}
+.fabmenu a em{top:-5px!important;right:-5px!important;background:#a30018!important;color:#fff!important;min-width:17px;height:17px;font-size:10px;line-height:17px;border:1.5px solid #fff;transform:scale(0);transition:transform .3s cubic-bezier(.34,1.56,.64,1) .35s}
+.fabmenu.show a em{transform:scale(1)}
+.fabmenu.show a:nth-last-child(1){transition-delay:0s}.fabmenu.show a:nth-last-child(2){transition-delay:.05s}.fabmenu.show a:nth-last-child(3){transition-delay:.1s}.fabmenu.show a:nth-last-child(4){transition-delay:.15s}.fabmenu.show a:nth-last-child(5){transition-delay:.2s}.fabmenu.show a:nth-last-child(6){transition-delay:.25s}.fabmenu.show a:nth-last-child(7){transition-delay:.3s}.fabmenu.show a:nth-last-child(8){transition-delay:.35s}
+:root[data-theme=light] .supfab{background:radial-gradient(circle at 30% 25%,#e01e37,#a30018 70%)!important;color:#fff!important}
+</style>
 </body>
 </html>
