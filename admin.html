@@ -313,16 +313,18 @@ document.querySelectorAll(".tabs button").forEach(b=>{ if(b!==nb) b.addEventList
 const _r=render;
 render=async function(){
   if(tabName!=="ann") return _r();
-  const v=$("view"); const {data:rows}=await sb.from("settings").select("key,value").in("key",["announcement","ann_color","ann_dir","ann_speed"]);
+  const v=$("view"); const {data:rows}=await sb.from("settings").select("key,value").in("key",["announcement","ann_color","ann_dir","ann_speed","ann_size","ann_ls"]);
   const o={}; (rows||[]).forEach(x=>o[x.key]=x.value);
   const col=/^#[0-9a-fA-F]{6}$/.test(o.ann_color||"")?o.ann_color:"#e01e37", dir=o.ann_dir||"rtl", spd=o.ann_speed||"22";
   v.innerHTML='<div class="card"><b>نص الشريط المتحرك بالموقع</b><input id="an" value="'+esc(o.announcement||"")+'" placeholder="اكتب الإعلان (فاضي = النص الافتراضي)"><div class="muted" style="font-size:12px">لون لكلمة معيّنة: <b dir="ltr">[yellow]كلمة[/]</b></div>'+
    '<b>لون الخط</b><input id="anc" type="color" value="'+col+'" style="height:44px;padding:2px">'+
    '<b>اتجاه الحركة</b><select id="and"><option value="rtl"'+(dir==="rtl"?" selected":"")+'>من اليمين لليسار</option><option value="ltr"'+(dir==="ltr"?" selected":"")+'>من اليسار لليمين</option><option value="none"'+(dir==="none"?" selected":"")+'>بدون حركة (ثابت)</option></select>'+
+   '<b>حجم الخط (10 - 30)</b><input id="ansz" type="number" min="10" max="30" value="'+esc(o.ann_size||"15")+'">'+
+   '<b>تباعد الأحرف (0 - 4)</b><input id="anls" type="number" min="0" max="4" step="0.5" value="'+esc(o.ann_ls||"1")+'">'+
    '<b>مدة الدورة بالثواني (أقل = أسرع)</b><input id="ans2" type="number" min="5" max="120" value="'+esc(spd)+'">'+
    '<button id="ans" style="width:100%">حفظ</button></div>';
   $("ans").onclick=async()=>{ const sp=Math.min(120,Math.max(5,parseInt($("ans2").value)||22));
-    const {error}=await sb.from("settings").upsert([{key:"announcement",value:$("an").value.trim()},{key:"ann_color",value:$("anc").value},{key:"ann_dir",value:$("and").value},{key:"ann_speed",value:String(sp)}]);
+    const {error}=await sb.from("settings").upsert([{key:"announcement",value:$("an").value.trim()},{key:"ann_color",value:$("anc").value},{key:"ann_dir",value:$("and").value},{key:"ann_speed",value:String(sp)},{key:"ann_size",value:String(Math.min(30,Math.max(10,parseInt($("ansz").value)||15)))},{key:"ann_ls",value:String(Math.min(4,Math.max(0,parseFloat($("anls").value)||0)))}]);
     if(error) return fail(error); alert("تم الحفظ"); };
 };
 })();
@@ -338,7 +340,7 @@ render=async function(){
   const v=$("view"); const {data}=await sb.from("settings").select("value").eq("key","home").maybeSingle();
   let h={}; try{ h=JSON.parse(data&&data.value)||{}; }catch(e){}
   const DEF=[{img:"banner-1.jpg",t:"صورة البانر",href:""},{t:"انضم لقناة تيليجرام",s:"عروض وأسعار يومية",href:"https://t.me/ULTRA0STORE"},{t:"انضم لقناة واتساب",s:"كل جديد أول بأول",href:"https://whatsapp.com/channel/0029VbDR6zHBFLgdAaMDpv0H"}];
-  let sl=Array.isArray(h.slides)&&h.slides.length?h.slides:DEF;
+  let sl=Array.isArray(h.slides)?h.slides:DEF;
   const row=(x,i)=>'<div class="card" data-i="'+i+'"><b>شريحة '+(i+1)+'</b><input class="st" placeholder="العنوان" value="'+esc(x.t||"")+'"><input class="ss" placeholder="النص الصغير" value="'+esc(x.s||"")+'"><input class="sh" dir="ltr" placeholder="الرابط عند الضغط (اختياري) https://..." value="'+esc(x.href||"")+'"><input class="si" dir="ltr" placeholder="رابط صورة (اختياري، إذا حطيته بتصير الشريحة صورة)" value="'+esc(x.img||"")+'"><button class="sd" style="width:100%">حذف الشريحة</button></div>';
   v.innerHTML='<div class="card"><b>الترحيب بأعلى الصفحة</b><input id="ht" placeholder="العنوان الكبير" value="'+esc(h.title||"")+'"><input id="hs" placeholder="النص تحت العنوان" value="'+esc(h.sub||"")+'"><input id="hg" placeholder="سطر المزايا (فاضي = إخفاؤه)" value="'+esc(h.tag==null?"أفضل الأسعار • شحن فوري • دعم 24/7":h.tag)+'"><div class="muted">إذا تركت العنوان والنص فاضيين بيظهر النص الافتراضي.</div></div>'+
    '<div id="sls">'+sl.map(row).join("")+'</div><button id="sadd" style="width:100%;margin:8px 0">+ إضافة شريحة</button><button id="hsave" style="width:100%">حفظ</button><button id="hreset" style="width:100%;margin-top:8px;background:#444">رجوع للافتراضي</button>';
