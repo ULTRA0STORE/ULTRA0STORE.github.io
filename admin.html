@@ -274,9 +274,9 @@ async function render(){
       if(error) return fail(error); render();
     });
     v.querySelectorAll("[data-cd]").forEach(b=>b.onclick=async()=>{
-      if(!confirm("حذف القسم وكل الأقسام اللي تحته؟")) return;
-      const {error} = await sb.from("categories").delete().eq("id", b.dataset.cd);
-      if(error) return fail(error); render();
+      if(!confirm("حذف القسم وكل الأقسام والمنتجات اللي تحته نهائياً؟")) return;
+      const {data,error} = await sb.rpc("admin_delete_category",{p_id:+b.dataset.cd});
+      if(error) return fail(error); alert("انحذف: "+(data&&data.categories||0)+" قسم و "+(data&&data.products||0)+" منتج"); render();
     });
   }
   if(tabName==="products"){
