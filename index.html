@@ -668,9 +668,9 @@ function applyCfg(c){ c = c||{}; WA_MAIN = (c.wa_main||"").replace(/\D/g,"") || 
 try{ applyCfg(JSON.parse(localStorage.getItem("u0_cfg")||"{}")); }catch(e){}
 
 let slides = [
-  {img:"banner-1.jpg", alt:"ULTRA STORE - Digital Game Top-Ups & Gift Cards. Fast. Secure. Instant Delivery", go:"grid-top"},
-  {img:"banner-2.jpg", alt:"ULTRA STORE - Top up your balance. Secure deposits, instant credit", go:"grid-top"},
-  {img:"banner-3.jpg", alt:"ULTRA STORE - Top up your games. PUBG, Free Fire and more", go:"grid-top"},
+  {img:"banner-1.webp", alt:"ULTRA STORE - Digital Game Top-Ups & Gift Cards. Fast. Secure. Instant Delivery", go:"grid-top"},
+  {img:"banner-2.webp", alt:"ULTRA STORE - Top up your balance. Secure deposits, instant credit", go:"grid-top"},
+  {img:"banner-3.webp", alt:"ULTRA STORE - Top up your games. PUBG, Free Fire and more", go:"grid-top"},
   {t:"انضم لقناة تيليجرام", s:"عروض وأسعار يومية", href:TG_CHANNEL},
   {t:"انضم لقناة واتساب", s:"كل جديد أول بأول", href:WA_CHANNEL}
 ];
@@ -873,7 +873,7 @@ const isOut = id => { const r = totAv(id); return r[0]>0 && r[1]===0; };
 function tileEl(item, icon, onclick){
   const b = document.createElement("button");
   b.className = "tile"+((item.off||item.out)?" off":"");
-  b.innerHTML = '<div class="ico">'+(item.img?'<img src="'+esc(item.img)+'" alt="">':(IC[icon]?ico(icon,44):icon))+'</div><span>'+esc(item.n)+(item.off?" (قريباً)":item.out?" (غير متوفر)":"")+'</span>';
+  b.innerHTML = '<div class="ico">'+(item.img?'<img src="'+esc(item.img)+'" alt="" loading="lazy" decoding="async">':(IC[icon]?ico(icon,44):icon))+'</div><span>'+esc(item.n)+(item.off?" (قريباً)":item.out?" (غير متوفر)":"")+'</span>';
   if(!item.off && !item.out) b.onclick = onclick;
   return b;
 }
@@ -898,7 +898,7 @@ async function openContact(cat){
   { const sf = await freeIds(); data.forEach(x=>{ if(sf.has(x.id)) x.avail = true; }); }
   data = data.filter(x=>x.avail!==false).concat(data.filter(x=>x.avail===false));
   const img = imgOf(cat.id);
-  $("prods").innerHTML = '<div class="pgrid">'+data.map(p=>'<button class="pcard'+(p.avail===false?' out':'')+'" data-p="'+p.id+'"><div class="pimg">'+(img?'<img src="'+esc(img)+'" alt="">':ico("game",44))+'</div><div class="pn">'+esc(p.name)+'</div><div class="pp">'+(p.avail===false?'غير متوفر':pshow(p.price)+(p.qty_max>p.qty_min?' للوحدة':''))+'</div></button>').join("")+'</div><div id="buybox"></div>';
+  $("prods").innerHTML = '<div class="pgrid">'+data.map(p=>'<button class="pcard'+(p.avail===false?' out':'')+'" data-p="'+p.id+'"><div class="pimg">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" decoding="async">':ico("game",44))+'</div><div class="pn">'+esc(p.name)+'</div><div class="pp">'+(p.avail===false?'غير متوفر':pshow(p.price)+(p.qty_max>p.qty_min?' للوحدة':''))+'</div></button>').join("")+'</div><div id="buybox"></div>';
   $("prods").querySelectorAll(".pcard:not(.out)").forEach(c=>c.onclick=()=>{
     const p = data.find(x=>x.id==c.dataset.p), ranged = p.qty_max>p.qty_min;
     $("prods").querySelectorAll(".pcard").forEach(x=>x.classList.toggle("sel", x===c));
