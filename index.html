@@ -903,7 +903,7 @@ async function openContact(cat){
   if(!$("prods")) return;
   { const sf = await freeIds(); data.forEach(x=>{ if(sf.has(x.id)) x.avail = true; }); }
   data = data.filter(x=>x.avail!==false).concat(data.filter(x=>x.avail===false));
-  const img = imgOf(cat.id);
+  const img = ((tree.find(x=>x.id===cat.id)||{}).image)||null;
   $("prods").innerHTML = '<div class="pgrid">'+data.map(p=>'<button class="pcard'+(p.avail===false?' out':'')+'" data-p="'+p.id+'"><div class="pimg">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" decoding="async">':ico("game",44))+'</div><div class="pn">'+esc(p.name)+'</div><div class="pp">'+(p.avail===false?'غير متوفر':pshow(p.price)+(p.qty_max>p.qty_min?' للوحدة':''))+'</div></button>').join("")+'</div><div id="buybox"></div>';
   $("prods").querySelectorAll(".pcard:not(.out)").forEach(c=>c.onclick=()=>{
     const p = data.find(x=>x.id==c.dataset.p), ranged = p.qty_max>p.qty_min;
@@ -953,7 +953,7 @@ function renderPage(){
   if(cur && pg.games && pg.stack.length===1) kids = kids.concat(legacy());
   kids = kids.filter(c => !q || c.name.toLowerCase().includes(q));
   if(!kids.length && !(cur && prodCount[cur.id])){ grid.innerHTML = '<div class="none">ما في نتائج</div>'; return; }
-  kids.forEach(k => grid.appendChild(tileEl({n:k.name, img:imgOf(k.id), off:k.soon, out:isOut(k.id)}, "game", ()=>pick(k))));
+  kids.forEach(k => grid.appendChild(tileEl({n:k.name, img:((tree.find(x=>x.id===k.id)||{}).image)||null, off:k.soon, out:isOut(k.id)}, "game", ()=>pick(k))));
   if(cur && prodCount[cur.id]) grid.appendChild(tileEl({n:"كل المنتجات"}, "cart", ()=>openContact(cur)));
 }
 function pick(k){
