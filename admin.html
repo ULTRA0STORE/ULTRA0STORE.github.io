@@ -480,10 +480,10 @@ async function cfgView(){
   v.innerHTML='<div class="card"><b>اللون الأساسي</b><input id="c1" type="color" value="'+(hx.test(c.main)?c.main:"#b3001b")+'" style="height:44px;padding:2px">'+
    '<b>اللون الثاني (الفاتح)</b><input id="c2" type="color" value="'+(hx.test(c.main2)?c.main2:"#e01e37")+'" style="height:44px;padding:2px">'+
    fld("w1","واتساب الأساسي (أرقام فقط مع رمز الدولة)",c.wa_main,"963967340635",1)+fld("w2","رقم التواصل الثاني",c.wa_second,"963936656311",1)+
-   fld("wc","رابط قناة واتساب",c.wa_channel,"https://...",1)+fld("tg","رابط تيليجرام",c.tg_channel,"https://t.me/...",1)+fld("ig","رابط انستغرام",c.ig,"https://...",1)+
+   fld("wc","رابط قناة واتساب",c.wa_channel,"https://...",1)+fld("tg","رابط تيليجرام",c.tg_channel,"https://t.me/...",1)+fld("ig","رابط انستغرام",c.ig,"https://...",1)+fld("ts","حساب تيليجرام الدعم (رابط أو @اسم)",c.tg_support,"@support",1)+fld("dn","اسم المبرمج (يظهر بالموقع)",c.dev_name,"")+fld("dt","حساب تيليجرام المبرمج (رابط أو @اسم)",c.dev_tg,"@name",1)+
    '<button id="cs" style="width:100%">حفظ</button><button class="gray" id="cx" style="width:100%;margin-top:8px">رجوع للقيم الافتراضية</button><div class="muted" style="margin-top:8px">فاضي = القيمة الافتراضية. التغيير بيبين عند الزبائن بأول فتحة جديدة.</div></div>';
   const save=async o=>{ const {error}=await sb.from("settings").upsert({key:"site_config",value:JSON.stringify(o)}); if(error) return fail(error); alert("تم الحفظ"); cfgView(); };
-  $("cs").onclick=()=>save({main:$("c1").value,main2:$("c2").value,wa_main:$("w1").value.replace(/\D/g,""),wa_second:$("w2").value.replace(/\D/g,""),wa_channel:$("wc").value.trim(),tg_channel:$("tg").value.trim(),ig:$("ig").value.trim()});
+  $("cs").onclick=()=>save({main:$("c1").value,main2:$("c2").value,wa_main:$("w1").value.replace(/\D/g,""),wa_second:$("w2").value.replace(/\D/g,""),wa_channel:$("wc").value.trim(),tg_channel:$("tg").value.trim(),ig:$("ig").value.trim(),tg_support:$("ts").value.trim(),dev_name:$("dn").value.trim(),dev_tg:$("dt").value.trim()});
   $("cx").onclick=()=>{ if(confirm("استرجاع كل القيم الافتراضية؟")) save({}); };
 }
 
