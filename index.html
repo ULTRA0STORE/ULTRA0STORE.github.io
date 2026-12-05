@@ -832,7 +832,7 @@ function renderGrid(){
   list.forEach(c=>{
     const el = document.createElement("div");
     el.className = "cat"; el.tabIndex = 0;
-    el.innerHTML = '<div class="ico">'+(IC[c[1]]?ico(c[1],44):c[1])+(CAT_EN[c[1]]?'<span class="rb">'+CAT_EN[c[1]]+'</span>':'')+'</div><h3>'+esc(c[0])+'</h3>';
+    el.innerHTML = '<div class="ico">'+(catImgFor(c[0])?'<img src="'+catImgFor(c[0])+'" alt="" loading="lazy" decoding="async">':(IC[c[1]]?ico(c[1],44):c[1]))+(CAT_EN[c[1]]?'<span class="rb">'+CAT_EN[c[1]]+'</span>':'')+'</div><h3>'+esc(c[0])+'</h3>';
     el.onclick = ()=>openCat(c);
     el.onkeydown = e => { if(e.key==="Enter") openCat(c); };
     grid.appendChild(el);
@@ -873,25 +873,28 @@ async function loadTree(){
   tree = c.data||[]; prodCount = {}; availCount = {};
   (p.data||[]).forEach(x=>{ if(sf.has(x.id)) x.avail = true; if(x.category_id){ prodCount[x.category_id]=(prodCount[x.category_id]||0)+1; if(x.avail!==false) availCount[x.category_id]=(availCount[x.category_id]||0)+1; } });
 }
-const CAT_IMG = [
-  [/توثيق|verif/i, "cat-verify.webp"],
-  [/رصيد|رصيــد|أرصدة|ارصدة|عملات|balance/i, "cat-balance.webp"],
-  [/ألعاب|العاب|game/i, "cat-games.webp"],
-  [/بطاقات|بطاقة|بطاقه|card/i, "cat-cards.webp"],
-  [/تطبيق|app/i, "cat-apps.webp"],
-  [/حساب|account/i, "cat-accounts.webp"],
-  [/أرقام|ارقام|رقم|number/i, "cat-numbers.webp"],
-  [/vpn|بروكسي|proxy/i, "cat-proxy.webp"],
-  [/سوشيال|social/i, "cat-social.webp"],
-  [/برمج|software/i, "cat-software.webp"],
-  [/تصميم|design/i, "cat-design.webp"],
-  [/اشتراك|بث|stream|tv/i, "cat-tv.webp"]
-];
+function catImgFor(name){
+  const L = [
+    [/توثيق|verif/i, "cat-verify.webp"],
+    [/رصيد|رصيــد|أرصدة|ارصدة|عملات|balance/i, "cat-balance.webp"],
+    [/ألعاب|العاب|game/i, "cat-games.webp"],
+    [/بطاقات|بطاقة|بطاقه|card/i, "cat-cards.webp"],
+    [/تطبيق|app/i, "cat-apps.webp"],
+    [/حساب|account/i, "cat-accounts.webp"],
+    [/أرقام|ارقام|رقم|number/i, "cat-numbers.webp"],
+    [/vpn|بروكسي|proxy/i, "cat-proxy.webp"],
+    [/سوشيال|social/i, "cat-social.webp"],
+    [/برمج|software/i, "cat-software.webp"],
+    [/تصميم|design/i, "cat-design.webp"],
+    [/اشتراك|بث|stream|tv/i, "cat-tv.webp"]
+  ];
+  const m = L.find(([re])=>re.test(String(name||"")));
+  return m ? m[1] : null;
+}
 function imgOf(id){
   const c = tree.find(x=>x.id===id); if(!c) return null;
   if(c.image) return c.image;
-  const m = CAT_IMG.find(([re])=>re.test(String(c.name||"")));
-  return m ? m[1] : null;
+  return catImgFor(c.name);
 }
 function totAv(id, g){ g = g||{}; if(g[id]) return [0,0]; g[id]=1; let t = prodCount[id]||0, a = availCount[id]||0; tree.forEach(c=>{ if(c.parent_id===id){ const r = totAv(c.id,g); t+=r[0]; a+=r[1]; } }); return [t,a]; }
 const isOut = id => { const r = totAv(id); return r[0]>0 && r[1]===0; };
