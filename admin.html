@@ -86,7 +86,7 @@ const orderTail = o => {
 const pathOf = id => { const c = catsCache.find(x=>x.id==id); return c ? (c.parent_id ? pathOf(c.parent_id)+" > " : "")+c.name : ""; };
 const catOpts = root => (root?'<option value="">قسم رئيسي (بدون أب)</option>':'<option value="">اختر القسم</option>')+catsCache.map(c=>'<option value="'+c.id+'">'+esc(pathOf(c.id))+'</option>').join("");
 
-const PM={stats:"stats",rep:"stats",orders:"orders",cmp:"orders",deps:"deposits",pm:"deposits",vf:"deposits",sum:"deposits",users:"users",ban:"users",cats:"catalog",products:"catalog",ann:"catalog",stk:"catalog",inp:"catalog",pdesc:"catalog",vip:"pricing",gift:"pricing",rates:"pricing",support:"support",bc:"support",welcome:"content",home:"content",cfg:"system",bot:"system",sup:"system",ui:"system",tools:"system",health:"health",issues:"health",adm:"admins"};
+const PM={stats:"stats",rep:"stats",orders:"orders",cmp:"orders",deps:"deposits",pm:"deposits",vf:"deposits",sum:"deposits",users:"users",ban:"users",cats:"catalog",products:"catalog",ann:"catalog",stk:"catalog",bak:"system",inp:"catalog",pdesc:"catalog",vip:"pricing",gift:"pricing",rates:"pricing",support:"support",bc:"support",welcome:"content",home:"content",cfg:"system",bot:"system",sup:"system",ui:"system",tools:"system",health:"health",issues:"health",adm:"admins"};
 window.__perms="all";
 const can=k=>{ const p=window.__perms; return p==="all" || !Array.isArray(p) || p.includes(PM[k]); };
 function show(w){ $("login").style.display = w==="login"?"block":"none"; $("app").style.display = w==="app"?"block":"none"; }
@@ -470,9 +470,9 @@ render = async function(){
 (function(){
 const bar=document.querySelector(".tabs"), hx=/^#[0-9a-fA-F]{6}$/;
 const mk=(t,n)=>{ const b=document.createElement("button"); b.textContent=n; bar.appendChild(b); b.onclick=()=>{ tabName=t; document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); }; };
-mk("cfg","الموقع"); mk("pm","طرق الدفع"); mk("stk","مخزون الأكواد");
+mk("cfg","الموقع"); mk("pm","طرق الدفع"); mk("stk","مخزون الأكواد"); mk("bak","نسخة احتياطية");
 const _r=render;
-render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="ui") return uiView(); if(tabName==="stk") return stkView(); if(tabName==="vf") return vfView(); if(tabName==="health") return healthView(false); if(tabName==="issues") return healthView(true); if(tabName==="adm") return admView(); if(tabName==="pm") return pmView(); return _r(); };
+render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="ui") return uiView(); if(tabName==="stk") return stkView(); if(tabName==="bak") return bakView(); if(tabName==="vf") return vfView(); if(tabName==="health") return healthView(false); if(tabName==="issues") return healthView(true); if(tabName==="adm") return admView(); if(tabName==="pm") return pmView(); return _r(); };
 const fld=(id,l,val,ph,ltr)=>'<b>'+l+'</b><input id="'+id+'" value="'+esc(val||"")+'" placeholder="'+ph+'"'+(ltr?' dir="ltr"':'')+'>';
 async function cfgView(){
   const v=$("view"); const {data}=await sb.from("settings").select("value").eq("key","site_config").maybeSingle();
@@ -514,6 +514,22 @@ async function uiView(){
   $("ux").onclick=()=>{ if(confirm("استرجاع الافتراضي؟")) save({}); };
 }
 
+async function bakView(){
+  const v=$("view"); let last=""; try{ last=localStorage.getItem("u0_bak")||""; }catch(e){}
+  v.innerHTML='<div class="card"><b>نسخة احتياطية كاملة</b><div class="muted" style="margin:6px 0 10px">بتنزّل ملف فيه كل بيانات الموقع (الطلبات، الحسابات، الأرصدة، المنتجات، الإعدادات...). للمالك فقط. حافظ على الملف بمكان آمن لأنه فيه معلومات حساسة.</div><div class="muted" id="bl">'+(last?"آخر نسخة: "+esc(last):"ما في نسخة سابقة من هاد الجهاز")+'</div><button id="bgo" style="width:100%;margin-top:10px">تنزيل نسخة احتياطية الآن</button><div id="bp" class="muted" style="margin-top:10px"></div></div>';
+  $("bgo").onclick=async()=>{
+    const b=$("bgo"); b.disabled=true; const out={_meta:{at:new Date().toISOString(),site:"ULTRA STORE"},tables:{}};
+    try{
+      const L=await sb.rpc("admin_backup_tables"); if(L.error) throw L.error;
+      for(const x of L.data){ const rows=[]; for(let o=0;o<x.n||o===0;o+=1000){ $("bp").textContent="جاري سحب "+x.t+" ("+Math.min(o,x.n)+"/"+x.n+")..."; const r=await sb.rpc("admin_backup",{p_table:x.t,p_off:o,p_lim:1000}); if(r.error) throw r.error; rows.push(...r.data); if(!r.data.length) break; } out.tables[x.t]=rows; }
+      const blob=new Blob([JSON.stringify(out)],{type:"application/json"}); const d=new Date().toISOString().slice(0,10);
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="ultra-backup-"+d+".json"; document.body.appendChild(a); a.click(); a.remove();
+      const tot=Object.values(out.tables).reduce((s,r)=>s+r.length,0); const ts=new Date().toLocaleString("ar"); try{ localStorage.setItem("u0_bak",ts); }catch(e){}
+      $("bp").textContent="تم! انسحب "+tot+" سجل من "+Object.keys(out.tables).length+" جدول."; $("bl").textContent="آخر نسخة: "+ts;
+    }catch(e){ $("bp").textContent=""; fail(e); }
+    b.disabled=false;
+  };
+}
 async function stkView(){
   const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
   const [ct,pr,sm,cf]=await Promise.all([sb.from("categories").select("id,parent_id,name").order("sort").limit(2000), sb.from("products").select("id,name,game,category_id,price").order("name").limit(5000), sb.rpc("admin_stock_summary"), sb.from("settings").select("value").eq("key","stock_games").maybeSingle()]);
@@ -902,7 +918,7 @@ const G=[
  ["التسعير",[["vip","مستويات الخصم","trend","VIP"],["gift","أكواد الهدايا","gift","أكواد الهدايا"],["rates","العملات","coins","العملات"]]],
  ["الدعم",[["support","الدعم المباشر","chat","الدعم المباشر"],["bc","الإشعارات","bell","إشعار جماعي"]]],
  ["المحتوى",[["welcome","رسالة الترحيب","spark","إشعار جماعي"],["home","الصفحة الرئيسية","grid","الرئيسية"]]],
- ["النظام",[["cfg","إعدادات التطبيق","gear","الموقع"],["bot","بوت التيليجرام","link","بوت التيليجرام"],["sup","ربط المزودين","link","المزوّد"],["ui","تصميم ونصوص الموقع","gear","تصميم"],["tools","أدوات وصيانة","wrench","أدوات"],["adm","إدارة الأدمن","shield"]]]
+ ["النظام",[["cfg","إعدادات التطبيق","gear","الموقع"],["bot","بوت التيليجرام","link","بوت التيليجرام"],["sup","ربط المزودين","link","المزوّد"],["ui","تصميم ونصوص الموقع","gear","تصميم"],["tools","أدوات وصيانة","wrench","أدوات"],["bak","نسخة احتياطية","box","نسخة"],["adm","إدارة الأدمن","shield"]]]
 ];
 const ALL=[]; G.forEach(g=>g[1].forEach(x=>ALL.push({k:x[0],n:x[1],i:x[2],b:x[3],g:g[0]})));
 
