@@ -280,8 +280,8 @@ async function render(){
     });
   }
   if(tabName==="products"){
-    const cr = await sb.from("categories").select("*").order("sort").order("id"); catsCache = cr.data||[];
-    const {data,error} = await sb.from("products").select("*").order("game").order("sort");
+    const cr = await pgAll(()=>sb.from("categories").select("*").order("sort").order("id")); catsCache = cr.data||[];
+    const {data,error} = await pgAll(()=>sb.from("products").select("*").order("game").order("sort").order("id"));
     if(error) return fail(error);
     v.innerHTML = '<div class="card"><b>إضافة منتج</b><select id="pg">'+catOpts(false)+'</select><input id="pn" placeholder="اسم المنتج (مثلا: 60 UC)"><input id="pp" type="number" step="0.01" placeholder="السعر بالدولار"><button id="padd" style="width:100%">إضافة</button></div>'+
       data.map(p=>'<div class="card row"><div><b>'+esc(p.name)+'</b><div class="muted">'+esc(pathOf(p.category_id)||p.game)+' • '+Number(p.price).toFixed(2)+' $'+(p.active?'':' • مخفي')+'</div></div>'+
@@ -339,7 +339,7 @@ render=async function(){
   if(tabName!=="home") return _r();
   const v=$("view"); const {data}=await sb.from("settings").select("value").eq("key","home").maybeSingle();
   let h={}; try{ h=JSON.parse(data&&data.value)||{}; }catch(e){}
-  const DEF=[{img:"banner-1.jpg",t:"صورة البانر",href:""},{t:"انضم لقناة تيليجرام",s:"عروض وأسعار يومية",href:"https://t.me/ULTRA0STORE"},{t:"انضم لقناة واتساب",s:"كل جديد أول بأول",href:"https://whatsapp.com/channel/0029VbDR6zHBFLgdAaMDpv0H"}];
+  const DEF=[{t:"انضم لقناة تيليجرام",s:"عروض وأسعار يومية",href:"https://t.me/ULTRA0STORE"},{t:"انضم لقناة واتساب",s:"كل جديد أول بأول",href:"https://whatsapp.com/channel/0029VbDR6zHBFLgdAaMDpv0H"}];
   let sl=Array.isArray(h.slides)?h.slides:DEF;
   const row=(x,i)=>'<div class="card" data-i="'+i+'"><b>شريحة '+(i+1)+'</b><input class="st" placeholder="العنوان" value="'+esc(x.t||"")+'"><input class="ss" placeholder="النص الصغير" value="'+esc(x.s||"")+'"><input class="sh" dir="ltr" placeholder="الرابط عند الضغط (اختياري) https://..." value="'+esc(x.href||"")+'"><input class="si" dir="ltr" placeholder="رابط صورة (اختياري، إذا حطيته بتصير الشريحة صورة)" value="'+esc(x.img||"")+'"><button class="sd" style="width:100%">حذف الشريحة</button></div>';
   v.innerHTML='<div class="card"><b>الترحيب بأعلى الصفحة</b><input id="ht" placeholder="العنوان الكبير" value="'+esc(h.title||"")+'"><input id="hs" placeholder="النص تحت العنوان" value="'+esc(h.sub||"")+'"><input id="hg" placeholder="سطر المزايا (فاضي = إخفاؤه)" value="'+esc(h.tag==null?"أفضل الأسعار • شحن فوري • دعم 24/7":h.tag)+'"><div class="muted">إذا تركت العنوان والنص فاضيين بيظهر النص الافتراضي.</div></div>'+
@@ -472,6 +472,7 @@ const bar=document.querySelector(".tabs"), hx=/^#[0-9a-fA-F]{6}$/;
 const mk=(t,n)=>{ const b=document.createElement("button"); b.textContent=n; bar.appendChild(b); b.onclick=()=>{ tabName=t; document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); }; };
 mk("cfg","الموقع"); mk("pm","طرق الدفع"); mk("stk","مخزون الأكواد"); mk("bak","نسخة احتياطية");
 const _r=render;
+const pgAll=async mk=>{ let all=[],i=0; for(;;){ const r=await mk().range(i,i+999); if(r.error) return {data:null,error:r.error}; all=all.concat(r.data||[]); if((r.data||[]).length<1000) break; i+=1000; } return {data:all,error:null}; };
 render=async function(){ if(tabName==="cfg") return cfgView(); if(tabName==="ui") return uiView(); if(tabName==="stk") return stkView(); if(tabName==="bak") return bakView(); if(tabName==="vf") return vfView(); if(tabName==="health") return healthView(false); if(tabName==="issues") return healthView(true); if(tabName==="adm") return admView(); if(tabName==="pm") return pmView(); return _r(); };
 const fld=(id,l,val,ph,ltr)=>'<b>'+l+'</b><input id="'+id+'" value="'+esc(val||"")+'" placeholder="'+ph+'"'+(ltr?' dir="ltr"':'')+'>';
 async function cfgView(){
@@ -532,7 +533,7 @@ async function bakView(){
 }
 async function stkView(){
   const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
-  const [ct,pr,sm,cf]=await Promise.all([sb.from("categories").select("id,parent_id,name").order("sort").limit(2000), sb.from("products").select("id,name,game,category_id,price").order("name").limit(5000), sb.rpc("admin_stock_summary"), sb.from("settings").select("value").eq("key","stock_games").maybeSingle()]);
+  const [ct,pr,sm,cf]=await Promise.all([pgAll(()=>sb.from("categories").select("id,parent_id,name").order("sort").order("id")), pgAll(()=>sb.from("products").select("id,name,game,category_id,price").order("name").order("id")), sb.rpc("admin_stock_summary"), sb.from("settings").select("value").eq("key","stock_games").maybeSingle()]);
   if(ct.error) return fail(ct.error); if(pr.error) return fail(pr.error); if(sm.error) return fail(sm.error);
   const C=ct.data||[], P=pr.data||[], byId=new Map(C.map(c=>[c.id,c]));
   const kids=id=>C.filter(c=>c.parent_id===id);
