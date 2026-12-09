@@ -1063,6 +1063,9 @@ window.U0UI = {};
     if(u.stats==="0") css.push(".tagline{display:none!important}");
     if(u.gift_dep==="0") css.push(".dgift{display:none!important}");
     if(u.wcard==="0") css.push("#wcard,.wcard{display:none!important}");
+    if(u.secbar==="0") css.push("#secBar{display:none!important}");
+    if(u.langsw==="0") css.push(".mlang{display:none!important}");
+    if(u.sectext){ const st2=document.getElementById("secBarT"); if(st2) st2.textContent=u.sectext; }
     if(+u.sl_w>=30 && +u.sl_w<=100) css.push(".slider{width:"+(+u.sl_w)+"%!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important}");
     if(+u.sl_h>=60 && +u.sl_h<=500) css.push(".track{aspect-ratio:auto!important;height:"+(+u.sl_h)+"px!important;max-height:none!important}");
     let st=document.getElementById("u0ui"); if(!st){ st=document.createElement("style"); st.id="u0ui"; document.head.appendChild(st); } st.textContent=css.join("\n");
@@ -1114,7 +1117,7 @@ function mprofHtml(){
 }
 const ST = {pending:"قيد التنفيذ", done:"تم", rejected:"مرفوض"};
 const errAr = m => ({"Invalid login credentials":"البريد أو كلمة السر غير صحيحة","User already registered":"هذا البريد مسجّل مسبقاً",
-  "insufficient_balance":"رصيدك غير كافي، تواصل معنا لشحن الرصيد","not_logged_in":"سجّل دخولك أولاً"}[m] || "حدث خطأ، حاول مرة ثانية");
+  "insufficient_balance":"رصيدك غير كافي، تواصل معنا لشحن الرصيد","not_logged_in":"سجّل دخولك أولاً","mfa_required":"لازم تدخل رمز المصادقة الثنائية أولاً","pin_required":"لازم تدخل رمز PIN أولاً","pin_locked":"انقفلت المحاولات 15 دقيقة، جرّب بعدين"}[m] || "حدث خطأ، حاول مرة ثانية");
 async function loadMe(){
   me = null;
   if(sb){
@@ -3124,7 +3127,7 @@ header .login{order:3}.bal{order:3}
 <div id="upd"><div class="uc"><div class="ur"></div><b>جاري تحديث المتجر</b><div class="uv" id="updV"></div><div class="us" id="updS"></div><div class="ub"><i id="updB"></i></div></div></div>
 <script>
 /* ===== رقم الإصدار: غيّره مع كل رفع جديد ===== */
-const APP_VER = "2.5";
+const APP_VER = "2.6";
 (function(){
 const S=(p,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const IX={x:'<path d="M6 6l12 12M18 6L6 18"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bad:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',warn:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'};
@@ -3313,5 +3316,286 @@ if(!/^(id-preview|preview)/.test(location.hostname)){ setTimeout(chk,2500); setI
 .fabmenu.show a:nth-last-child(1){transition-delay:0s}.fabmenu.show a:nth-last-child(2){transition-delay:.05s}.fabmenu.show a:nth-last-child(3){transition-delay:.1s}.fabmenu.show a:nth-last-child(4){transition-delay:.15s}.fabmenu.show a:nth-last-child(5){transition-delay:.2s}.fabmenu.show a:nth-last-child(6){transition-delay:.25s}.fabmenu.show a:nth-last-child(7){transition-delay:.3s}.fabmenu.show a:nth-last-child(8){transition-delay:.35s}
 :root[data-theme=light] .supfab{background:radial-gradient(circle at 30% 25%,#e01e37,#a30018 70%)!important;color:#fff!important}
 </style>
+<style id="u0sec">
+/* ===== المصادقة الثنائية + اللغة (u0sec) ===== */
+#secBar{display:none;align-items:center;gap:8px;padding:7px 12px;background:linear-gradient(90deg,#f2a000,#ffbb22);color:#2a1a00;font-size:11.5px;font-weight:700;line-height:1.5}
+#secBar.on{display:flex}
+#secBar svg{flex:none}
+#secBar span{flex:1;min-width:0}
+#secBar button{flex:none;border:0;border-radius:8px;background:#2a1a00;color:#ffd36b;font:700 11px/1 inherit;font-family:inherit;padding:6px 11px;cursor:pointer}
+#secGate{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,1,2,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#secGate.show{display:flex}
+#secGate .sg{width:100%;max-width:360px;text-align:center;padding:26px 22px 20px;border-radius:26px;background:linear-gradient(180deg,rgba(32,16,18,.92),rgba(14,8,9,.96));border:1px solid rgba(255,255,255,.07);box-shadow:0 24px 70px rgba(0,0,0,.6)}
+#secGate .sg-ic{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--main2);background:rgba(224,30,55,.1);border:1px solid rgba(224,30,55,.3)}
+#secGate h2{margin:0 0 6px;font-size:18px;font-weight:800;color:var(--text)}
+#secGate p{margin:0 0 16px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+#secGate input{width:100%;height:54px;text-align:center;letter-spacing:12px;font-size:22px;font-weight:800;font-family:inherit;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--text);direction:ltr;outline:none;padding:0 0 0 12px}
+#secGate input:focus{border-color:var(--main2)}
+#secGate .err{min-height:20px;margin:8px 0 0;font-size:12px;color:#ff6b7f}
+#secGate .submit,#secGate .cancel{margin-top:8px}
+.sec-cur{font-size:12.5px;color:var(--muted);margin:-6px 0 12px}.sec-cur b{color:var(--text)}
+#secCard .csel{margin-bottom:10px;direction:rtl}
+#secCard .csel .chev{display:flex}
+#secCard .sec-note{font-size:12px;line-height:1.8;color:var(--muted);margin:2px 0 10px}
+#secCard .sec-qr{width:190px;height:190px;margin:8px auto 10px;padding:10px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center}
+#secCard .sec-qr img{width:100%;height:100%;display:block}
+#secCard .sec-key{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 12px;max-width:100%;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);font:600 11.5px/1.4 monospace;direction:ltr;cursor:pointer;word-break:break-all}
+#secCard .sec-btns{display:flex;gap:10px}
+#secCard .sec-btns button{flex:1;margin-top:6px}
+#secCard .err{min-height:18px;font-size:12px;color:#ff6b7f;margin:4px 0}
+.mlang{display:flex;gap:8px;margin:8px 4px 4px}
+.mlang button{flex:1;height:34px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font:700 12px/1 inherit;font-family:inherit;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.mlang button.on{background:rgba(224,30,55,.14);border-color:var(--main2);color:var(--text)}
+.menu.mini .mlang{display:none}
+html[dir=ltr] .menu{right:auto!important;left:0!important;transform:translateX(-105%)!important;border-radius:0 28px 28px 0!important;border-left:0!important;border-right:1px solid #2a1c1c!important;box-shadow:12px 0 40px rgba(0,0,0,.6)!important}
+html[dir=ltr] .menu.show{transform:none!important}
+html[dir=ltr] .fab,html[dir=ltr] .supfab{left:auto!important;right:18px!important}
+html[dir=ltr] .fabmenu{left:auto!important;right:24px!important}
+html[dir=ltr] .back{transform:scaleX(-1)}
+html[dir=ltr] #secCard .csel{direction:ltr}
+html[dir=ltr] #secBar{direction:ltr}
+</style>
+<script>
+(function(){
+if(typeof sb==="undefined" || !sb || !sb.auth || typeof loadMe!=="function") return;
+const $g = id => document.getElementById(id);
+const SV = (d,s) => '<svg class="ic" viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const P_SHIELD = '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>';
+const P_WARN = '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18.2v.1"/>';
+const P_CHEV = '<path d="M6 9l6 6 6-6"/>';
+const P_COPY = '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>';
+const NAMES = {none:"كلمة المرور فقط", totp:"Google Authenticator", pin:"رمز PIN إضافي"};
+const ERR = {pin_locked:"انقفلت المحاولات 15 دقيقة، جرّب بعدين", mfa_required:"لازم تدخل رمز المصادقة الثنائية أولاً", pin_required:"لازم تدخل رمز PIN أولاً", bad_pin:"الرمز لازم يكون 6 أرقام"};
+const em = e => { const m = String((e && e.message) || e || ""); return ERR[m] || "صار خطأ، جرّب مرة ثانية"; };
+let METHOD = "none", KNOWN = false, LASTU = null;
+
+/* ---------- الحالة ---------- */
+async function factors(){ try{ const r = await sb.auth.mfa.listFactors(); const d = r.data || {}; return {ok:!r.error, verified:(d.totp||[]), all:(d.all||[])}; }catch(e){ return {ok:false, verified:[], all:[]}; } }
+async function pinState(){ try{ const r = await sb.rpc("pin_state"); if(r.error || !r.data) return {has:false, ok:true, err:true}; return r.data; }catch(e){ return {has:false, ok:true, err:true}; } }
+async function method(){ const f = await factors(); if(f.verified.length) return "totp"; const p = await pinState(); return p.has ? "pin" : "none"; }
+
+/* ---------- شريط التنبيه ---------- */
+const bar = document.createElement("div"); bar.id = "secBar"; bar.setAttribute("role","status");
+bar.innerHTML = SV(P_WARN,16)+'<span id="secBarT"></span><button type="button" id="secBarB">الحماية</button>';
+const hd = document.querySelector("header"); if(hd) hd.after(bar);
+const BAR_T = "حرصاً على أمان حسابك ننصحك بتفعيل المصادقة الثنائية";
+$g("secBarT").textContent = (window.U0UI && window.U0UI.sectext) || BAR_T;
+function barSync(){ const on = !!(typeof me !== "undefined" && me) && KNOWN && METHOD === "none"; bar.classList.toggle("on", on); }
+$g("secBarB").onclick = ()=>{ if(window.openAccount) window.openAccount(); setTimeout(()=>{ const c = $g("secCard"); if(c) c.scrollIntoView({behavior:"smooth", block:"center"}); }, 350); };
+const _ru = refreshUser;
+refreshUser = function(){
+  _ru.apply(this, arguments);
+  const u = (typeof me !== "undefined" && me) ? me.id : null;
+  if(u !== LASTU){ LASTU = u; KNOWN = false; if(u){ method().then(m=>{ if(LASTU === u){ METHOD = m; KNOWN = true; barSync(); } }); } }
+  barSync();
+};
+
+/* ---------- بوابة الدخول ---------- */
+const gate = document.createElement("div"); gate.id = "secGate"; gate.setAttribute("role","dialog"); gate.setAttribute("aria-modal","true");
+document.body.appendChild(gate);
+function hideGate(){ gate.classList.remove("show"); gate.innerHTML = ""; if(!document.querySelector(".page.show,.sup.show")) document.body.style.overflow = ""; }
+function showGate(kind){
+  const t = kind === "totp";
+  gate.innerHTML = '<div class="sg"><div class="sg-ic">'+SV(P_SHIELD,30)+'</div><h2>التحقق بخطوتين</h2><p>'+(t?'اكتب الرمز الظاهر حالياً في تطبيق Google Authenticator':'اكتب رمز PIN الخاص بحسابك (6 أرقام)')+'</p>'+
+    '<input id="sgIn" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" dir="ltr" aria-label="الرمز"><div class="err" id="sgErr"></div>'+
+    '<button class="submit" id="sgGo" type="button">تأكيد</button><button class="cancel" id="sgOut" type="button">تسجيل الخروج</button></div>';
+  gate.classList.add("show"); document.body.style.overflow = "hidden";
+  const inp = $g("sgIn"), err = $g("sgErr"), go = $g("sgGo"); let busy = false;
+  const run = async ()=>{
+    const code = inp.value.replace(/\D/g,""); if(code.length !== 6){ err.textContent = "اكتب 6 أرقام"; return; }
+    if(busy) return; busy = true; go.disabled = true; err.textContent = "";
+    try{
+      if(t){
+        const f = await factors(); const fac = f.verified[0]; if(!fac) throw new Error("none");
+        const ch = await sb.auth.mfa.challenge({factorId:fac.id}); if(ch.error) throw ch.error;
+        const v = await sb.auth.mfa.verify({factorId:fac.id, challengeId:ch.data.id, code}); if(v.error) throw v.error;
+      }else{
+        const r = await sb.rpc("pin_verify",{p_pin:code}); if(r.error) throw r.error; if(r.data !== true) throw new Error("wrong");
+      }
+      hideGate(); await loadMe();
+    }catch(e){
+      const m = String((e && e.message) || ""); err.textContent = m.indexOf("pin_locked") > -1 ? ERR.pin_locked : "الرمز غير صحيح"; inp.value = ""; inp.focus();
+    }finally{ busy = false; go.disabled = false; }
+  };
+  go.onclick = run; inp.oninput = ()=>{ inp.value = inp.value.replace(/\D/g,"").slice(0,6); if(inp.value.length === 6) run(); };
+  inp.onkeydown = e=>{ if(e.key === "Enter") run(); };
+  $g("sgOut").onclick = async ()=>{ try{ await sb.auth.signOut(); }catch(e){} me = null; METHOD = "none"; KNOWN = false; hideGate(); refreshUser(); if(typeof toast === "function") toast("تم تسجيل الخروج"); };
+  setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 150);
+}
+async function gateKind(){
+  try{
+    const s = await sb.auth.getSession(); if(!s.data || !s.data.session) return "";
+    const a = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(a.data && a.data.nextLevel === "aal2" && a.data.currentLevel !== "aal2") return "totp";
+    const p = await pinState(); if(p.has && !p.ok) return "pin";
+  }catch(e){}
+  return "";
+}
+const _lm = loadMe;
+loadMe = async function(){
+  const k = await gateKind();
+  if(k){ me = null; refreshUser(); showGate(k); return; }
+  hideGate(); const r = await _lm.apply(this, arguments);
+  if(typeof me !== "undefined" && me){ METHOD = await method(); KNOWN = true; barSync(); mount(); }
+  return r;
+};
+gateKind().then(k=>{ if(k){ me = null; refreshUser(); showGate(k); } });
+if(typeof me !== "undefined" && me){ LASTU = me.id; method().then(m=>{ METHOD = m; KNOWN = true; barSync(); }); }
+
+/* ---------- بطاقة المصادقة الثنائية داخل صفحة الحساب ---------- */
+let sel = "none", enroll = null, busyS = false;
+const accPg = $g("accPg");
+async function dropOld(newM){
+  if(METHOD === "totp" && newM !== "totp"){ const f = await factors(); for(const x of f.verified){ await sb.auth.mfa.unenroll({factorId:x.id}); } }
+  if(METHOD === "pin" && newM !== "pin"){ await sb.rpc("pin_clear"); }
+}
+async function cleanStale(){ const f = await factors(); for(const x of f.all){ if(x.factor_type === "totp" && x.status !== "verified"){ try{ await sb.auth.mfa.unenroll({factorId:x.id}); }catch(e){} } } }
+let ERRMSG = "";
+function paintCard(){ const k = ERRMSG; ERRMSG = ""; paintCard0(); const e = $g("secErr"); if(e && k) e.textContent = k; }
+function paintCard0(){
+  const c = $g("secCard"); if(!c) return;
+  $g("secCur").textContent = NAMES[METHOD]; $g("secSelV").textContent = NAMES[sel];
+  c.querySelectorAll("#secList button").forEach(b=>b.classList.toggle("on", b.dataset.m === sel));
+  const p = $g("secPanel"); const google = !!(me && me.provider === "google");
+  if(sel === "none"){
+    p.innerHTML = METHOD === "none" ? '<div class="sec-note">حسابك محمي بكلمة المرور فقط. اختار Google Authenticator أو رمز PIN لحماية أقوى.</div>' : '<div class="sec-note">رح تنلغي الحماية الإضافية ويصير الدخول بكلمة المرور فقط.</div><button class="submit" id="secOff" type="button">إلغاء الحماية الإضافية</button><div class="err" id="secErr"></div>';
+    if($g("secOff")) $g("secOff").onclick = async ()=>{ if(busyS || !confirm("متأكد بدك تلغي الحماية الإضافية؟")) return; busyS = true; try{ await dropOld("none"); METHOD = "none"; barSync(); toast("تم إلغاء الحماية الإضافية"); }catch(e){ ERRMSG = em(e); } busyS = false; sel = METHOD; paintCard(); };
+    return;
+  }
+  if(sel === "totp"){
+    if(METHOD === "totp"){ p.innerHTML = '<div class="sec-note">Google Authenticator مفعّل على حسابك. بتحتاج الرمز عند كل تسجيل دخول.</div>'; return; }
+    if(!enroll){ p.innerHTML = '<div class="sec-note">جاري التجهيز...</div>'; startEnroll(); return; }
+    p.innerHTML = '<div class="sec-note">امسح رمز QR بتطبيق المصادقة، أو أدخل مفتاح الإعداد يدوياً، ثم اكتب الرمز الظاهر بالتطبيق.</div>'+
+      '<div class="sec-qr"><img alt="QR" id="secQr"></div>'+
+      '<div class="sec-key" id="secKey" role="button" tabindex="0" title="نسخ">'+SV(P_COPY,15)+'<span id="secKeyT"></span></div>'+
+      '<label class="field">رمز تطبيق المصادقة<input id="secCode" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code"></label><div class="err" id="secErr"></div>'+
+      '<div class="sec-btns"><button class="submit" id="secSave" type="button">حفظ</button><button class="cancel" id="secCancel" type="button">إلغاء</button></div>';
+    $g("secQr").src = enroll.qr; $g("secKeyT").textContent = enroll.secret;
+    $g("secKey").onclick = ()=>{ try{ navigator.clipboard.writeText(enroll.secret); toast("تم نسخ المفتاح"); }catch(e){} };
+    $g("secCode").oninput = e=>{ e.target.value = e.target.value.replace(/\D/g,"").slice(0,6); };
+    $g("secSave").onclick = async ()=>{
+      const code = $g("secCode").value, er = $g("secErr"); if(code.length !== 6){ er.textContent = "اكتب 6 أرقام"; return; }
+      if(busyS) return; busyS = true; er.textContent = "";
+      try{
+        const ch = await sb.auth.mfa.challenge({factorId:enroll.id}); if(ch.error) throw ch.error;
+        const v = await sb.auth.mfa.verify({factorId:enroll.id, challengeId:ch.data.id, code}); if(v.error) throw v.error;
+        enroll = null; const old = METHOD; METHOD = "totp"; if(old === "pin"){ try{ await sb.rpc("pin_clear"); }catch(e){} }
+        sel = "totp"; barSync(); toast("تم تفعيل Google Authenticator");
+      }catch(e){ ERRMSG = "الرمز غير صحيح، تأكد من الوقت بجهازك وجرّب مرة ثانية"; }
+      busyS = false; paintCard();
+    };
+    $g("secCancel").onclick = async ()=>{ const id = enroll && enroll.id; enroll = null; sel = METHOD; if(id){ try{ await sb.auth.mfa.unenroll({factorId:id}); }catch(e){} } paintCard(); };
+    return;
+  }
+  if(sel === "pin"){
+    p.innerHTML = '<div class="sec-note">رمز ثابت من 6 أرقام يُطلب عند تسجيل الدخول.</div>'+
+      (google ? '' : '<label class="field">كلمة المرور الحالية<input id="secPw" type="password" dir="ltr" autocomplete="current-password"></label>')+
+      '<label class="field">رمز PIN الجديد<input id="secP1" type="password" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="new-password"></label>'+
+      '<label class="field">تأكيد رمز PIN<input id="secP2" type="password" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="new-password"></label><div class="err" id="secErr"></div>'+
+      '<div class="sec-btns"><button class="submit" id="secSave" type="button">حفظ</button><button class="cancel" id="secCancel" type="button">إلغاء</button></div>';
+    ["secP1","secP2"].forEach(id=>{ $g(id).oninput = e=>{ e.target.value = e.target.value.replace(/\D/g,"").slice(0,6); }; });
+    $g("secCancel").onclick = ()=>{ sel = METHOD; paintCard(); };
+    $g("secSave").onclick = async ()=>{
+      const er = $g("secErr"), a = $g("secP1").value, b = $g("secP2").value;
+      if(!/^[0-9]{6}$/.test(a)){ er.textContent = "الرمز لازم يكون 6 أرقام"; return; }
+      if(a !== b){ er.textContent = "الرمزان غير متطابقين"; return; }
+      if(busyS) return; busyS = true; er.textContent = "";
+      try{
+        if(!google){
+          const pw = $g("secPw").value; if(!pw){ er.textContent = "اكتب كلمة المرور الحالية"; busyS = false; return; }
+          const T = window.supabase && window.supabase.createClient; if(!T) throw new Error("x");
+          const tc = T(sb.supabaseUrl, sb.supabaseKey, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}});
+          const r = await tc.auth.signInWithPassword({email:me.email, password:pw});
+          if(r.error){ er.textContent = "كلمة المرور الحالية غير صحيحة"; busyS = false; return; }
+        }
+        const r2 = await sb.rpc("pin_set",{p_pin:a}); if(r2.error) throw r2.error;
+        if(METHOD === "totp"){ try{ const f = await factors(); for(const x of f.verified){ await sb.auth.mfa.unenroll({factorId:x.id}); } }catch(e){} }
+        METHOD = "pin"; sel = "pin"; barSync(); toast("تم حفظ رمز PIN");
+      }catch(e){ ERRMSG = em(e); }
+      busyS = false; paintCard();
+    };
+  }
+}
+async function startEnroll(){
+  if(busyS) return; busyS = true;
+  try{
+    await cleanStale();
+    const r = await sb.auth.mfa.enroll({factorType:"totp", friendlyName:"ULTRA STORE "+Date.now(), issuer:"ULTRA STORE"});
+    if(r.error) throw r.error;
+    enroll = {id:r.data.id, qr:r.data.totp.qr_code, secret:r.data.totp.secret};
+  }catch(e){ sel = METHOD; toast("تعذّر تجهيز المصادقة، جرّب لاحقاً"); }
+  busyS = false; paintCard();
+}
+function buildCard(){
+  const s = document.createElement("section"); s.className = "ac-card"; s.id = "secCard";
+  s.innerHTML = '<h4>'+SV(P_SHIELD,18)+'المصادقة الثنائية</h4><div class="sec-cur">الحماية الحالية: <b id="secCur"></b></div>'+
+    '<div class="csel" id="secSel" role="button" tabindex="0" aria-haspopup="listbox"><div class="cv"><small>طريقة حماية الدخول</small><b id="secSelV"></b></div><span class="chev">'+SV(P_CHEV,18)+'</span></div>'+
+    '<div class="clist" id="secList" hidden>'+["none","totp","pin"].map(k=>'<button type="button" data-m="'+k+'"><span>'+NAMES[k]+'</span><i></i></button>').join("")+'</div><div id="secPanel"></div>';
+  return s;
+}
+function mount(){
+  if(!accPg || !me || $g("secCard")) return; const pwb = $g("acPwBtn"); if(!pwb) return;
+  const host = pwb.closest(".ac-card"); if(!host) return;
+  const c = buildCard(); host.before(c); sel = METHOD; enroll = null;
+  const st = $g("secSel"), ls = $g("secList");
+  const tog = o=>{ const open = (o === undefined) ? ls.hidden : o; ls.hidden = !open; st.classList.toggle("open", open); };
+  st.onclick = ()=>tog(); st.onkeydown = e=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tog(); } };
+  ls.querySelectorAll("button").forEach(b=>b.onclick = async ()=>{
+    const m = b.dataset.m; tog(false);
+    if(m === sel) return;
+    if(enroll){ const id = enroll.id; enroll = null; try{ await sb.auth.mfa.unenroll({factorId:id}); }catch(e){} }
+    sel = m; paintCard();
+  });
+  paintCard();
+  method().then(m=>{ if(m !== METHOD){ METHOD = m; barSync(); } if(!enroll && !busyS){ sel = METHOD; } paintCard(); });
+}
+if(accPg) new MutationObserver(()=>{ if(accPg.classList.contains("show") && !$g("secCard")) mount(); }).observe(accPg, {childList:true});
+
+/* ---------- اللغة (عربي / English) ---------- */
+const EN = {"الرئيسية":"Home","إضافة رصيد":"Add balance","طلباتي":"My orders","الشراء عبر البوت":"Buy via bot","تثبيت التطبيق":"Install app","من نحن":"About us","لوحة الإدارة":"Admin panel","واتساب":"WhatsApp","قناة تيليجرام":"Telegram channel","تسجيل الدخول":"Log in","تسجيل الخروج":"Log out","معلومات":"Info","تواصل معنا":"Contact us","أكواد الهدايا":"Gift codes","الشكاوى والاقتراحات":"Complaints & suggestions","الشكاوى":"Complaints","المفضلة":"Favorites","السلة":"Cart","محفظتي":"My wallet","حسابي":"My account","المعلومات الشخصية":"Personal information","الاسم":"First name","الكنية":"Last name","رقم الهاتف":"Phone number","البريد الإلكتروني":"Email","حفظ التعديلات":"Save changes","الإشعارات":"Notifications","إشعارات الجهاز":"Device notifications","تغيير كلمة السر":"Change password","تعيين كلمة سر":"Set password","كلمة السر الجديدة":"New password","تأكيد كلمة السر":"Confirm password","تحديث كلمة السر":"Update password","رصيدك الحالي":"Your balance","+ إضافة رصيد":"+ Add balance","رجوع":"Back","بحث":"Search","ابحث عن لعبة...":"Search for a game...","ابحث عن قسم أو خدمة...":"Search for a category or service...","الألعاب":"Games","شراء":"Buy","الإجمالي":"Total","المصادقة الثنائية":"Two-factor authentication","طريقة حماية الدخول":"Login protection method","كلمة المرور فقط":"Password only","رمز PIN إضافي":"Extra PIN code","حفظ":"Save","إلغاء":"Cancel","تأكيد":"Confirm","التحقق بخطوتين":"Two-step verification","الحماية":"Security","كلمة المرور الحالية":"Current password","رمز PIN الجديد":"New PIN code","تأكيد رمز PIN":"Confirm PIN code","رمز تطبيق المصادقة":"Authenticator code","إلغاء الحماية الإضافية":"Remove extra protection","الحماية الحالية:":"Current protection:","مستويات الخصم":"Discount levels","سياسة الخصوصية":"Privacy policy","شروط الخدمة":"Terms of service","سياسة الاسترجاع":"Refund policy","كل خدماتك بمكان واحد":"All your services in one place","الوضع الليلي":"Dark mode","الوضع":"Theme","تسجيل الدخول بحساب Google":"Continue with Google","كلمة السر":"Password","إنشاء حساب":"Create account","حرصاً على أمان حسابك ننصحك بتفعيل المصادقة الثنائية":"To keep your account safe, we recommend enabling two-factor authentication","الحماية الحالية":"Current protection","جاري التحميل...":"Loading...","طلباتي ":"My orders","الرصيد": "Balance", "سلة المشتريات": "Shopping cart", "ملخصي": "My summary", "الوضع الداكن": "Dark mode", "اشحن جميع ألعابك وتطبيقاتك وخدماتك الرقمية بكل سهولة وأمان.": "Top up all your games, apps and digital services easily and safely.", "أفضل الأسعار • شحن فوري • دعم 24/7": "Best prices • Instant delivery • 24/7 support", "انضم لقناة تيليجرام": "Join our Telegram channel", "عروض وأسعار يومية": "Daily offers and prices", "انضم لقناة واتساب": "Join our WhatsApp channel", "كل جديد أول بأول": "Get every update first", "قناة واتساب": "WhatsApp channel", "تيليجرام": "Telegram", "انستغرام": "Instagram", "التطبيقات": "Apps", "الأرصدة والعملات": "Balances & currencies", "حسابات جاهزة": "Ready accounts", "السوشيال ميديا": "Social media", "البطاقات": "Cards", "اشتراكات الشاشة": "Streaming subscriptions", "توثيق الحسابات": "Account verification", "أدوات السوفتوير": "Software tools", "قسم البروكسي": "Proxy", "الأرقام": "Numbers", "برامج التصميم": "Design software", "الذكاء الاصطناعي": "AI", "مزودات ADSL": "ADSL providers", "خدمات الفواتير": "Bill payments", "ULTRA STORE 2026© — جميع الحقوق محفوظة": "ULTRA STORE 2026© — All rights reserved", "رصيدي": "My balance", "ثبّت التطبيق": "Install app", "إيداع الرصيد": "Deposit", "من": "From", "إلى": "To", "تطبيق الفلترة": "Apply filter", "إعادة ضبط": "Reset", "اختر طريقة الدفع المناسبة لإتمام عملية الشحن بأمان.": "Choose a payment method to top up safely.", "تفعيل كود الهدية": "Redeem gift code", "عندك كود؟ فعّله وأضف رصيدك فوراً": "Have a code? Redeem it and add balance instantly", "الكل": "All", "قيد التنفيذ": "In progress", "تم": "Done", "مرفوض": "Rejected", "الإيداعات": "Deposits", "لا يوجد شيء هنا بعد": "Nothing here yet", "السابق": "Previous", "التالي": "Next", "طريقة الربط": "How to link", "افتح البوت واضغط «ربط الحساب»": "Open the bot and press Link account", "البوت بيعطيك كود خاص فيك، صالح 10 دقايق.": "The bot gives you a personal code, valid for 10 minutes.", "أدخل الكود هون": "Enter the code here", "بتشوف اسم حساب تيليجرام وبتأكد الربط.": "You will see your Telegram name and confirm the link.", "ربط الحساب": "Link account", "فتح البوت للحصول على الكود": "Open the bot to get the code", "تحقق من الكود": "Verify code","حسابك محمي بكلمة المرور فقط. اختار Google Authenticator أو رمز PIN لحماية أقوى.": "Your account is protected by password only. Choose Google Authenticator or a PIN for stronger protection.", "رمز ثابت من 6 أرقام يُطلب عند تسجيل الدخول.": "A fixed 6-digit code requested at login.", "امسح رمز QR بتطبيق المصادقة، أو أدخل مفتاح الإعداد يدوياً، ثم اكتب الرمز الظاهر بالتطبيق.": "Scan the QR code with your authenticator app, or enter the setup key manually, then type the code shown in the app.", "Google Authenticator مفعّل على حسابك. بتحتاج الرمز عند كل تسجيل دخول.": "Google Authenticator is active on your account. You will need the code at every login.", "رح تنلغي الحماية الإضافية ويصير الدخول بكلمة المرور فقط.": "Extra protection will be removed and login will use your password only.", "جاري التجهيز...": "Preparing...", "اكتب الرمز الظاهر حالياً في تطبيق Google Authenticator": "Enter the code currently shown in Google Authenticator", "اكتب رمز PIN الخاص بحسابك (6 أرقام)": "Enter your account PIN (6 digits)", "الرمز غير صحيح": "Incorrect code", "اكتب 6 أرقام": "Enter 6 digits", "تم حفظ رمز PIN": "PIN saved", "تم إلغاء الحماية الإضافية": "Extra protection removed", "تم نسخ المفتاح": "Key copied", "الرمز لازم يكون 6 أرقام": "The code must be 6 digits", "الرمزان غير متطابقين": "The codes do not match", "كلمة المرور الحالية غير صحيحة": "Current password is incorrect", "اكتب كلمة المرور الحالية": "Enter your current password", "الرمز غير صحيح، تأكد من الوقت بجهازك وجرّب مرة ثانية": "Incorrect code. Check your device time and try again", "تم تفعيل Google Authenticator": "Google Authenticator enabled", "تم تسجيل الخروج": "Logged out", "انقفلت المحاولات 15 دقيقة، جرّب بعدين": "Too many attempts. Try again in 15 minutes"};
+const PH = {"ابحث عن لعبة...":"Search for a game...","ابحث عن قسم أو خدمة...":"Search for a category or service...","اكتب رسالة...":"Type a message..."};
+const ORIG = new WeakMap(), PORIG = new WeakMap(); let lang = "ar", busyL = false;
+try{ lang = localStorage.getItem("u0_lang") === "en" ? "en" : "ar"; }catch(e){}
+const skipT = n => { const p = n.parentNode; if(!p) return true; const t = p.nodeName; return t === "SCRIPT" || t === "STYLE" || t === "TEXTAREA" || t === "NOSCRIPT" || t === "TITLE"; };
+function trNode(n){
+  if(skipT(n)) return; const rec = ORIG.get(n), v = n.nodeValue;
+  if(lang === "en"){
+    if(rec && v === rec.t) return;
+    const k = v.trim();
+    if(EN[k]){ const t = v.replace(k, EN[k]); ORIG.set(n, {o:v, t:t}); n.nodeValue = t; } else if(rec) ORIG.delete(n);
+  }else if(rec){ ORIG.delete(n); if(v === rec.t) n.nodeValue = rec.o; }
+}
+function trTree(root){
+  busyL = true;
+  try{
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const arr = []; while((n = w.nextNode())) arr.push(n); arr.forEach(trNode);
+    const el = root.nodeType === 1 ? root : document.body;
+    el.querySelectorAll("[placeholder]").forEach(i=>{
+      const cur = i.getAttribute("placeholder");
+      if(lang === "en"){ const o = PORIG.has(i) ? PORIG.get(i) : cur; if(PH[o] || EN[o]){ if(!PORIG.has(i)) PORIG.set(i, cur); i.setAttribute("placeholder", PH[o] || EN[o]); } }
+      else if(PORIG.has(i)){ i.setAttribute("placeholder", PORIG.get(i)); PORIG.delete(i); }
+    });
+  }finally{ busyL = false; }
+}
+function applyLang(){
+  const h = document.documentElement; h.lang = lang; h.dir = lang === "en" ? "ltr" : "rtl";
+  trTree(document.body);
+  document.querySelectorAll(".mlang button").forEach(b=>b.classList.toggle("on", b.dataset.l === lang));
+}
+const mo = new MutationObserver(ms=>{
+  if(busyL || lang !== "en") return;
+  busyL = true;
+  try{ ms.forEach(m=>{ if(m.type === "characterData"){ trNode(m.target); } else m.addedNodes.forEach(a=>{ if(a.nodeType === 3) trNode(a); else if(a.nodeType === 1) trTree(a); }); }); }finally{ busyL = false; }
+});
+mo.observe(document.body, {childList:true, subtree:true, characterData:true});
+function setLang(l){ lang = l; try{ localStorage.setItem("u0_lang", l); }catch(e){} applyLang(); }
+const ml = document.createElement("div"); ml.className = "mlang"; ml.id = "mLang";
+ml.innerHTML = '<button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button>';
+const mp = $g("mProf"); if(mp) mp.after(ml); else { const m = $g("menu"); if(m) m.prepend(ml); }
+ml.querySelectorAll("button").forEach(b=>b.onclick = ()=>setLang(b.dataset.l));
+if(lang === "en") setTimeout(applyLang, 0); else ml.querySelector('[data-l="ar"]').classList.add("on");
+window.U0L = {set:setLang, get:()=>lang};
+})();
+</script>
 </body>
 </html>
