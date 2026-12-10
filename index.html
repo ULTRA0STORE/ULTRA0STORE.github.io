@@ -875,6 +875,26 @@ async function loadTree(){
 }
 function catImgFor(name){
   const L = [
+    [/jawaker|جواكر|جوكر/i, "game-jawaker.webp"],
+    [/ببجي|pubg/i, "game-pubg.webp"],
+    [/فري\s?فاير|free\s?fire/i, "game-freefire.webp"],
+    [/sultan|سلطان/i, "game-sultans.webp"],
+    [/last\s?war/i, "game-lastwar.webp"],
+    [/yalla|ludo|لودو/i, "game-yallaludo.webp"],
+    [/fc\s?mobile/i, "game-fcmobile.webp"],
+    [/mobile\s?legend|mlbb|ليجند/i, "game-mlbb.webp"],
+    [/blood\s?strike/i, "game-bloodstrike.webp"],
+    [/state\s?surv/i, "game-statesurvival.webp"],
+    [/roblox|روبلوكس|روبلكس/i, "game-roblox.webp"],
+    [/clash|coc|كلاش/i, "game-coc.webp"],
+    [/delta\s?force/i, "game-deltaforce.webp"],
+    [/lords/i, "game-lords.webp"],
+    [/genshin/i, "game-genshin.webp"],
+    [/white\s?out/i, "game-whiteout.webp"],
+    [/super\s?sus/i, "game-supersus.webp"],
+    [/8\s?ball|8 بول/i, "game-8ball.webp"],
+    [/jackaroo|jackarooking/i, "game-jackarooking.webp"],
+    [/modern\s?war/i, "game-modernwarships.webp"],
     [/ذكاء|\bai\b/i, "ai.webp"],
     [/adsl|انترنت|إنترنت|انترنيت|إنترنيت/i, "adsl.webp"],
     [/فواتير|فاتورة|فواتير|bills?/i, "bills.webp"],
@@ -892,11 +912,26 @@ function catImgFor(name){
     [/اشتراك|بث|stream|tv/i, "cat-tv.webp"]
   ];
   const m = L.find(([re])=>re.test(String(name||"")));
-  return m ? m[1] : null;
+  return m ? imgSrc(m[1]) : null;
+}
+function imgSrc(n){
+  if(!n) return null;
+  if(/^(https?:|data:|blob:|\/|img\/)/.test(n)) return n;
+  return /^game-/.test(n) ? "img/" + n : n;
+}
+function prodImg(catId){
+  let c = tree.find(x=>x.id===catId);
+  while(c && c.parent_id){
+    if(c.image) return imgSrc(c.image);
+    const m = catImgFor(c.name);
+    if(m) return m;
+    c = tree.find(x=>x.id===c.parent_id);
+  }
+  return null;
 }
 function imgOf(id){
   const c = tree.find(x=>x.id===id); if(!c) return null;
-  if(c.image) return c.image;
+  if(c.image) return imgSrc(c.image);
   return catImgFor(c.name);
 }
 function totAv(id, g){ g = g||{}; if(g[id]) return [0,0]; g[id]=1; let t = prodCount[id]||0, a = availCount[id]||0; tree.forEach(c=>{ if(c.parent_id===id){ const r = totAv(c.id,g); t+=r[0]; a+=r[1]; } }); return [t,a]; }
@@ -928,7 +963,7 @@ async function openContact(cat){
   if(!$("prods")) return;
   { const sf = await freeIds(); data.forEach(x=>{ if(sf.has(x.id)) x.avail = true; }); }
   data = data.filter(x=>x.avail!==false).concat(data.filter(x=>x.avail===false));
-  const img = null;
+  const img = prodImg(cat.id);
   $("prods").innerHTML = '<div class="pgrid">'+data.map(p=>'<button class="pcard'+(p.avail===false?' out':'')+'" data-p="'+p.id+'"><div class="pimg">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" decoding="async">':ico("game",44))+'</div><div class="pn">'+esc(p.name)+'</div><div class="pp">'+(p.avail===false?'غير متوفر':pshow(p.price)+(p.qty_max>p.qty_min?' للوحدة':''))+'</div></button>').join("")+'</div><div id="buybox"></div>';
   $("prods").querySelectorAll(".pcard:not(.out)").forEach(c=>c.onclick=()=>{
     const p = data.find(x=>x.id==c.dataset.p), ranged = p.qty_max>p.qty_min;
@@ -978,7 +1013,7 @@ function renderPage(){
   if(cur && pg.games && pg.stack.length===1) kids = kids.concat(legacy());
   kids = kids.filter(c => !q || c.name.toLowerCase().includes(q));
   if(!kids.length && !(cur && prodCount[cur.id])){ grid.innerHTML = '<div class="none">ما في نتائج</div>'; return; }
-  kids.forEach(k => grid.appendChild(tileEl({n:k.name, img:((tree.find(x=>x.id===k.id)||{}).image)||null, off:k.soon, out:isOut(k.id)}, "game", ()=>pick(k))));
+  kids.forEach(k => grid.appendChild(tileEl({n:k.name, img:imgOf(k.id), off:k.soon, out:isOut(k.id)}, "game", ()=>pick(k))));
   if(cur && prodCount[cur.id]) grid.appendChild(tileEl({n:"كل المنتجات"}, "cart", ()=>openContact(cur)));
 }
 function pick(k){
@@ -2217,7 +2252,7 @@ if(location.hash==="#admin"){ let n=0; const t=setInterval(()=>{ n++;
       const ok = u => /^https?:\/\//i.test(u||"") || /^[\w./-]+\.(jpg|jpeg|png|webp|gif)$/i.test(u||"");
       const ns = h.slides.map(x=>{
         const o = {}; if(x.href && /^https?:\/\//i.test(x.href)) o.href = x.href;
-        if(x.img && ok(x.img)){ o.img = x.img; o.alt = x.t||"ULTRA STORE"; if(!o.href) o.go = "grid-top"; }
+        if(x.img && ok(imgSrc(x.img))){ o.img = imgSrc(x.img); o.alt = x.t||"ULTRA STORE"; if(!o.href) o.go = "grid-top"; }
         else { o.t = x.t||""; o.s = x.s||""; }
         return o;
       }).filter(x=>x.img||x.t);
