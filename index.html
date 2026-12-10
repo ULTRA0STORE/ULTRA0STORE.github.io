@@ -833,14 +833,14 @@ function renderGrid(){
   list.forEach(c=>{
     const el = document.createElement("div");
     el.className = "cat"; el.tabIndex = 0;
-    el.innerHTML = '<div class="ico">'+(catImgFor(c[0])?'<img src="'+catImgFor(c[0])+'" alt="" loading="lazy" decoding="async">':(IC[c[1]]?ico(c[1],44):c[1]))+(CAT_EN[c[1]]?'<span class="rb">'+CAT_EN[c[1]]+'</span>':'')+'</div><h3>'+esc(c[0])+'</h3>';
+    const hi = homeImg(c); el.innerHTML = '<div class="ico">'+(hi?'<img src="'+esc(hi)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'')+'</div><h3>'+esc(c[0])+'</h3>';
     el.onclick = ()=>openCat(c);
     el.onkeydown = e => { if(e.key==="Enter") openCat(c); };
     grid.appendChild(el);
   });
 }
 $("search").addEventListener("input", renderGrid);
-renderGrid();
+setTimeout(()=>{ renderGrid(); loadTree().then(()=>renderGrid()).catch(()=>{}); },0);
 
 /* ===== النوافذ ===== */
 function openSheet(title, html){ $("overlay").classList.remove("npop","vipw"); $("sheetTitle").textContent = title; $("sheetBody").innerHTML = html; $("overlay").classList.add("show"); }
@@ -872,8 +872,14 @@ async function loadTree(){
   if(!sb) return;
   const pgAll = async mk=>{ let all=[], i=0; for(;;){ const r = await mk().range(i,i+999); if(r.error) return {data:all.length?all:null,error:r.error}; all = all.concat(r.data||[]); if((r.data||[]).length<1000) break; i+=1000; } return {data:all,error:null}; };
   const [c,p,sf] = await Promise.all([pgAll(()=>sb.from("categories").select("id,parent_id,name,image,soon,supplier_id").eq("active",true).order("sort").order("id")), pgAll(()=>sb.from("products").select("id,category_id,avail").eq("active",true).order("id")), freeIds()]);
-  tree = c.data||[]; prodCount = {}; availCount = {};
+  tree = c.data||[]; prodCount = {}; availCount = {}; window.__treeOK = 1;
   (p.data||[]).forEach(x=>{ if(sf.has(x.id)) x.avail = true; if(x.category_id){ prodCount[x.category_id]=(prodCount[x.category_id]||0)+1; if(x.avail!==false) availCount[x.category_id]=(availCount[x.category_id]||0)+1; } });
+}
+const CAT_DEF = {"الألعاب":"cat-games","التطبيقات":"cat-apps","الأرصدة والعملات":"cat-balance","حسابات جاهزة":"cat-accounts","السوشيال ميديا":"cat-social","البطاقات":"cat-cards","اشتراكات الشاشة":"cat-tv","توثيق الحسابات":"cat-verify","أدوات السوفتوير":"cat-tools","قسم البروكسي":"cat-proxy","الأرقام":"cat-numbers","برامج التصميم":"cat-design","الذكاء الاصطناعي":"cat-ai","مزودات ADSL":"cat-adsl","خدمات الفواتير":"cat-bills"};
+function homeImg(c){
+  const r = (typeof rootFor==="function" && tree.length) ? rootFor(c[0]) : null;
+  if(r && r.image) return imgSrc(r.image);
+  return CAT_DEF[c[0]] ? "img/"+CAT_DEF[c[0]]+".webp" : null;
 }
 function catImgFor(name){
   const L = [
@@ -920,15 +926,15 @@ function catImgFor(name){
 function imgSrc(n){
   if(!n) return null;
   if(/^(https?:|data:|blob:|\/|img\/)/.test(n)) return n;
-  return /^game-/.test(n) ? "img/" + n : n;
+  return /^(game|cat)-/.test(n) ? "img/" + n : n;
 }
 function prodImg(catId){
   let c = tree.find(x=>x.id===catId);
-  while(c && c.parent_id){
+  while(c){
     if(c.image) return imgSrc(c.image);
     const m = catImgFor(c.name);
     if(m) return m;
-    c = tree.find(x=>x.id===c.parent_id);
+    c = c.parent_id ? tree.find(x=>x.id===c.parent_id) : null;
   }
   return null;
 }
@@ -942,7 +948,7 @@ const isOut = id => { const r = totAv(id); return r[0]>0 && r[1]===0; };
 function tileEl(item, icon, onclick){
   const b = document.createElement("button");
   b.className = "tile"+((item.off||item.out)?" off":"");
-  b.innerHTML = '<div class="ico">'+(item.img?'<img src="'+esc(item.img)+'" alt="" loading="lazy" decoding="async">':(IC[icon]?ico(icon,44):icon))+'</div><span>'+esc(item.n)+(item.off?" (قريباً)":item.out?" (غير متوفر)":"")+'</span>';
+  b.innerHTML = '<div class="ico">'+(item.img?'<img src="'+esc(item.img)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'')+'</div><span>'+esc(item.n)+(item.off?" (قريباً)":item.out?" (غير متوفر)":"")+'</span>';
   if(!item.off && !item.out) b.onclick = onclick;
   return b;
 }
@@ -3186,7 +3192,7 @@ header .login{order:3}.bal{order:3}
 <div id="upd"><div class="uc"><div class="ur"></div><b>جاري تحديث المتجر</b><div class="uv" id="updV"></div><div class="us" id="updS"></div><div class="ub"><i id="updB"></i></div></div></div>
 <script>
 /* ===== رقم الإصدار: غيّره مع كل رفع جديد ===== */
-const APP_VER = "2.7";
+const APP_VER = "2.8";
 (function(){
 const S=(p,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const IX={x:'<path d="M6 6l12 12M18 6L6 18"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bad:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',warn:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'};

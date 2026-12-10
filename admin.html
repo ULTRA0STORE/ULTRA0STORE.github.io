@@ -257,7 +257,7 @@ async function render(){
     const {data,error} = await sb.from("categories").select("*").order("sort").order("id");
     if(error) return fail(error);
     catsCache = data;
-    v.innerHTML = '<div class="card"><b>إضافة قسم</b><select id="cp">'+catOpts(true)+'</select><input id="cn" placeholder="اسم القسم"><input id="ci" dir="ltr" placeholder="رابط الصورة (اختياري)"><button id="cadd" style="width:100%">إضافة</button></div>'+
+    v.innerHTML = '<div class="card"><b>إضافة قسم</b><select id="cp">'+catOpts(true)+'</select><input id="cn" placeholder="اسم القسم"><input id="ci" dir="ltr" placeholder="رابط الصورة أو اسم ملف مثل cat-games.webp (اختياري)"><button id="cadd" style="width:100%">إضافة</button></div>'+
       data.map(c=>'<div class="card row"><div><b>'+esc(pathOf(c.id))+'</b>'+(c.active?'':'<div class="muted">مخفي</div>')+'</div><div><button class="gray" data-ci="'+c.id+'">صورة</button> <button class="gray" data-ct="'+c.id+'" data-a="'+c.active+'">'+(c.active?'إخفاء':'إظهار')+'</button> <button class="gray" data-cd="'+c.id+'">حذف</button></div></div>').join("");
     $("cadd").onclick = async ()=>{
       if(!$("cn").value.trim()) return alert("اكتب اسم القسم");
@@ -269,7 +269,7 @@ async function render(){
       if(error) return fail(error); render();
     });
     v.querySelectorAll("[data-ci]").forEach(b=>b.onclick=async()=>{
-      const u = prompt("الصق رابط الصورة (فاضي = حذف الصورة)"); if(u===null) return;
+      const u = prompt("الصق رابط الصورة أو اسم الملف مثل cat-games.webp (فاضي = رجوع للصورة الافتراضية)"); if(u===null) return;
       const {error} = await sb.from("categories").update({image:u.trim()||null}).eq("id", b.dataset.ci);
       if(error) return fail(error); render();
     });
