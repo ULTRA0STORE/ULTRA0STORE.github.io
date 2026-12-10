@@ -876,7 +876,7 @@ async function loadTree(){
 function catImgFor(name){
   const L = [
     [/jawaker|جواكر|جوكر/i, "game-jawaker.webp"],
-    [/ببجي|pubg/i, "game-pubg.webp"],
+    [/ببجي|بيجي|pubg/i, "game-pubg.webp"],
     [/فري\s?فاير|free\s?fire/i, "game-freefire.webp"],
     [/sultan|سلطان/i, "game-sultans.webp"],
     [/last\s?war/i, "game-lastwar.webp"],
@@ -911,7 +911,8 @@ function catImgFor(name){
     [/تصميم|design/i, "cat-design.webp"],
     [/اشتراك|بث|stream|tv/i, "cat-tv.webp"]
   ];
-  const m = L.find(([re])=>re.test(String(name||"")));
+  const nm = String(name||"").replace(/\u0640/g,"").trim();
+  const m = L.find(([re])=>re.test(nm));
   return m ? imgSrc(m[1]) : null;
 }
 function imgSrc(n){
