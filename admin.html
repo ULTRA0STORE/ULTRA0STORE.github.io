@@ -275,7 +275,7 @@ async function render(){
     });
     v.querySelectorAll("[data-cd]").forEach(b=>b.onclick=async()=>{
       if(!confirm("حذف القسم وكل الأقسام والمنتجات اللي تحته نهائياً؟")) return;
-      const {data,error} = await sb.rpc("admin_delete_category",{p_id:+b.dataset.cd});
+      const {data,error} = await sb.rpc("u0_delete_category",{p_id:+b.dataset.cd});
       if(error) return fail(error); alert("انحذف: "+(data&&data.categories||0)+" قسم و "+(data&&data.products||0)+" منتج"); render();
     });
   }
