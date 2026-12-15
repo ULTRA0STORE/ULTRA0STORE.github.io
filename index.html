@@ -850,8 +850,8 @@ $("search").addEventListener("input", renderGrid);
 setTimeout(()=>{ renderGrid(); (function(){ const seen={}; cats.forEach(c=>{ const u=homeImg(c); if(u&&!seen[u]){ seen[u]=1; const i=new Image(); i.src=u; } }); })(); loadTree().then(()=>renderGrid()).catch(()=>{}); },0);
 
 /* ===== النوافذ ===== */
-function openSheet(title, html){ $("overlay").classList.remove("npop","vipw"); $("sheetTitle").textContent = title; $("sheetBody").innerHTML = html; $("overlay").classList.add("show"); }
-function closeSheet(){ $("overlay").classList.remove("show"); }
+function openSheet(title, html){ $("overlay").classList.remove("npop","vipw","pview"); $("sheetTitle").textContent = title; $("sheetBody").innerHTML = html; $("overlay").classList.add("show"); }
+function closeSheet(){ $("overlay").classList.remove("show","pview"); }
 $("sheetClose").onclick = closeSheet;
 $("overlay").onclick = e => { if(e.target===$("overlay")) closeSheet(); };
 
@@ -1018,6 +1018,7 @@ async function openContact(cat){
     '<div id="prods"></div><div id="contact" style="display:none"><div class="note">للطلب أو معرفة السعر تواصل معنا</div><div class="items">'+
     '<a class="buy wa" style="padding:13px" target="_blank" rel="noopener" href="'+waLink(title)+'">تواصل عبر واتساب</a>'+
     '<a class="buy tg" style="padding:13px" target="_blank" rel="noopener" href="'+TG_CHANNEL+'">تيليجرام</a></div></div>');
+  $("overlay").classList.add("pview");
   const showContact = ()=>{ if($("prods")) $("prods").innerHTML = '<div class="none">غير متوفر حالياً</div>'; };
   if(!sb) return showContact();
   const pq = c=>sb.from("products").select(c).eq("category_id", cat.id).eq("active", true).order("sort").order("id");
@@ -1035,7 +1036,7 @@ async function openContact(cat){
   $("prods").querySelectorAll(".pcard:not(.out)").forEach(c=>c.onclick=()=>{
     const p = data.find(x=>x.id==c.dataset.p), qopts = Array.isArray(p.qty_options) && p.qty_options.length ? p.qty_options.map(Number).filter(n=>isFinite(n)) : null, qdec = !Number.isInteger(Number(p.qty_min)) || !Number.isInteger(Number(p.qty_max)), ranged = !!qopts || Number(p.qty_max)>Number(p.qty_min);
     $("prods").querySelectorAll(".pcard").forEach(x=>x.classList.toggle("sel", x===c));
-    $("buybox").innerHTML = '<div class="buybox"><b>'+esc(p.name)+'</b>'+(p.description?'<div class="pdesc">'+fmtDesc(p.description)+'</div>':'')+'<label class="field">'+esc(fieldLabel(p))+'<input id="pid" dir="ltr" placeholder="'+esc(fieldHint(p))+'"></label>'+(ranged?'<label class="field">الكمية'+(qopts?'<select id="pq">'+qopts.map(n=>'<option value="'+n+'">'+n+'</option>').join("")+'</select>':'<input id="pq" type="number" inputmode="decimal" step="'+(qdec?'any':'1')+'" min="'+p.qty_min+'" max="'+p.qty_max+'" value="'+p.qty_min+'">')+'</label>':'')+'<div class="tot" id="tot"></div><button class="buy wa" id="goBuy" style="width:100%;padding:13px">شراء</button></div>';
+    $("buybox").innerHTML = '<div class="buybox"><b>'+esc(p.name)+'</b>'+(p.description?'<div class="pdesc">'+fmtDesc(p.description)+'</div>':'')+'<label class="field">'+esc(fieldLabel(p))+'<input id="pid" dir="ltr" placeholder="'+esc(fieldHint(p))+'"></label>'+(ranged?'<label class="field">الكمية'+(qopts?'<select id="pq">'+qopts.map(n=>'<option value="'+n+'">'+n+'</option>').join("")+'</select>':'<input id="pq" type="number" inputmode="decimal" step="'+(qdec?'any':'1')+'" min="'+p.qty_min+'" max="'+p.qty_max+'" value="'+p.qty_min+'">')+'</label>':'')+'<div class="tot" id="tot"></div><button class="buy wa" id="goBuy" style="width:100%;padding:13px">تأكيد الطلب</button></div>';
     try{ const fl = Array.isArray(p.fields) && p.fields.length ? p.fields.filter(f=>f && f.key && !["quantity","qty"].includes(f.key)) : null, pe = $("pid");
       if(fl && pe && !(typeof EXTRA!=="undefined" && EXTRA[typeFor(cat)])){
         pe.dataset.t = "prov";
@@ -1047,7 +1048,7 @@ async function openContact(cat){
           ins.forEach(x=>{ x.i.oninput = sy; x.i.onchange = sy; }); } }
     }catch(e){}
     const qtyNow = ()=> qopts ? (Number($("pq").value)||qopts[0]) : ranged ? Math.min(Number(p.qty_max), Math.max(Number(p.qty_min), (qdec?parseFloat($("pq").value):parseInt($("pq").value))||Number(p.qty_min))) : 1;
-    const upd = ()=>{ $("tot").textContent = "الإجمالي: "+money(vprice(p.price*qtyNow()))+(vpct()?" (خصم "+me.vip.name+" "+vpct()+"%)":""); };
+    const upd = ()=>{ $("tot").innerHTML = (vpct()?'<div class="tr dsc"><span>الخصم</span><b>-'+vpct()+'%</b></div>':'')+'<div class="tr"><span>الإجمالي:</span> <b>'+money(vprice(p.price*qtyNow()))+'</b></div>'; };
     if(ranged){ $("pq").oninput = upd; $("pq").onchange = upd; }
     upd();
     $("buybox").scrollIntoView({behavior:"smooth", block:"nearest"});
@@ -1818,7 +1819,7 @@ mc.onclick = ()=>{ toggleMenu(false); openCart(); }; $("mOrders").before(mc);
 new MutationObserver(()=>{
   const g = $("goBuy"); if(!g || $("addCart")) return;
   const b = document.createElement("button"); b.id = "addCart"; b.className = "buy tg"; b.style.cssText = "display:block;width:100%;padding:12px";
-  b.innerHTML = ico("cart",16)+" أضف إلى السلة"; g.after(b);
+  b.innerHTML = ico("cart",16)+" إضافة إلى سلة المشتريات"; g.after(b);
   b.onclick = async ()=>{
     const sel = document.querySelector("#prods .pcard.sel"), pl = ($("pid")||{}).value;
     if(!sel) return; if(!pl || !pl.trim()) return toast("اكتب رقم اللاعب أولاً");
@@ -3255,7 +3256,7 @@ header .login{order:3}.bal{order:3}
 <div id="upd"><div class="uc"><div class="ur"></div><b>جاري تحديث المتجر</b><div class="uv" id="updV"></div><div class="us" id="updS"></div><div class="ub"><i id="updB"></i></div></div></div>
 <script>
 /* ===== رقم الإصدار: غيّره مع كل رفع جديد ===== */
-const APP_VER = "4.3";
+const APP_VER = "4.4";
 (function(){
 const S=(p,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const IX={x:'<path d="M6 6l12 12M18 6L6 18"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bad:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',warn:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'};
@@ -3829,6 +3830,73 @@ window.U0L = {set:setLang, get:()=>lang};
     if((typeof me !== "undefined" && me) || tries > 24){ clearInterval(first); if(typeof me !== "undefined" && me){ busy = true; try{ openName(hashName()); }catch(e){} setTimeout(()=>{ busy = false; ready = true; }, 600); } else { ready = true; try{ history.replaceState(null, "", location.pathname+location.search); }catch(e){} } }
   }, 300);
 })();
+})();
+</script>
+<style id="u0pv">
+/* ===== صفحة المنتجات + نافذة الشراء (متل المرجع) ===== */
+#overlay.pview{z-index:41;inset:var(--hh,0px) 0 0 0;background:var(--bg);align-items:stretch;padding:0}
+#overlay.pview .sheet{max-width:900px;max-height:none;height:100%;border:0;border-radius:0;background:transparent;animation:none;padding:0 14px calc(120px + env(safe-area-inset-bottom,0px))}
+#overlay.pview .sheet-head{justify-content:flex-start;gap:10px;padding:16px 0 8px!important;border:0!important;margin:0 0 6px}
+#overlay.pview .sheet-head h2{font-size:22px;font-weight:800}
+#overlay.pview #sheetClose{order:-1;font-size:0;width:40px;height:40px;position:relative}
+#overlay.pview #sheetClose *{display:none}
+#overlay.pview #sheetClose::after{content:"\203A";font-size:24px;line-height:1;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:3px}
+#overlay.pview #prods .pgrid{gap:16px 12px}
+#overlay.pview #prods .pcard{background:none;border:0;box-shadow:none;padding:0;gap:8px}
+#overlay.pview #prods .pcard .pimg{border-radius:22px;border:1px solid #3a0a10!important;background:linear-gradient(135deg,#7d0613,#3d0309 80%)}
+#overlay.pview #prods .pcard .pimg.hasimg{background:linear-gradient(135deg,#7d0613,#3d0309 80%)}
+#overlay.pview #prods .pimg:not(:has(img))::after{content:"";width:46%;height:46%;opacity:.22;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 8h13l1 12h-15z'/%3E%3Cpath d='M9 8a3 3 0 016 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 8h13l1 12h-15z'/%3E%3Cpath d='M9 8a3 3 0 016 0'/%3E%3C/svg%3E") center/contain no-repeat}
+#overlay.pview #prods .pcard .pn{font-size:15px;font-weight:800;min-height:0}
+#overlay.pview #prods .pcard .pp{font-size:13px;font-weight:700;color:var(--muted)}
+/* نافذة الشراء */
+#buybox:has(.buybox){position:fixed;left:0;right:0;top:var(--hh,0px);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:10px}
+#buybox .buybox{margin:0;width:min(100%,520px);max-height:100%;overflow-y:auto;border-radius:26px;padding:0 16px 16px;gap:12px;grid-template-columns:.8fr 1.2fr;grid-auto-flow:row dense;background:var(--sheet);border:1px solid var(--line)}
+#buybox .buybox>*{grid-column:1/-1}
+#buybox .bmh{display:flex;align-items:center;gap:10px;padding:14px 0 12px;border-bottom:1px solid var(--line)}
+#buybox .bmh h3{flex:1;font-size:17px;font-weight:800}
+#buybox .bmi{width:38px;height:38px;border-radius:50%;background:rgba(224,30,55,.14);color:#e3253d;display:flex;align-items:center;justify-content:center}
+#buybox .bmx{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--text);display:flex;align-items:center;justify-content:center}
+#buybox .bmcard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+#buybox .bmt{flex:1;min-width:0}
+#buybox .bmt b{display:block;font-size:16px}
+#buybox .bmt small{display:block;color:var(--muted);margin-top:4px;font-size:12.5px}
+#buybox .bmp{width:62px;height:62px;border-radius:16px;background:#120c0d;border:1px solid var(--line);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center}
+#buybox .bmp img{width:100%;height:100%;object-fit:cover}
+#buybox .tot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;font-weight:800}
+#buybox .tot .tr{display:flex;justify-content:space-between;align-items:center;padding:13px 14px}
+#buybox .tot .tr+.tr{border-top:1px solid var(--line)}
+#buybox .tot .dsc span{color:var(--muted);font-weight:600}
+#buybox .tot .dsc b{color:#22c55e;font-size:13px}
+#buybox .tot .tr:last-child b{font-size:20px}
+#buybox #addCart{order:6;background:rgba(224,30,55,.08);border:1px solid var(--main2);color:#ff4d63;border-radius:16px;font-size:15px;font-weight:800}
+#buybox #goBuy{order:7;grid-column:2;border-radius:999px}
+#buybox .bmcancel{order:7;grid-column:1;margin:0;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--text);padding:13px;font-weight:800;font-family:inherit}
+#buybox .u0d{max-height:90px;overflow-y:auto}
+body:has(#buybox .buybox) .fab,body:has(#buybox .buybox) .supfab,body:has(#buybox .buybox) .fabmenu{display:none!important}
+</style>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+function closeBox(){ const x=$("buybox"); if(x) x.innerHTML=""; document.querySelectorAll("#prods .pcard.sel").forEach(c=>c.classList.remove("sel")); }
+new MutationObserver(()=>{
+  const x=$("buybox"); if(!x) return;
+  if(!x._bk){ x._bk=1; x.addEventListener("click",e=>{ if(e.target===x) closeBox(); }); }
+  const bb=x.querySelector(".buybox"); if(!bb||bb.dataset.m) return; bb.dataset.m=1;
+  try{
+    const b=bb.querySelector("b"); if(!b) return;
+    const sel=document.querySelector("#prods .pcard.sel"), im=sel&&sel.querySelector("img");
+    const head=document.createElement("div"); head.className="bmh";
+    head.innerHTML='<span class="bmi">'+ico("cart",18)+'</span><h3></h3><button type="button" class="bmx" aria-label="إغلاق">'+ico("x",18)+'</button>';
+    head.querySelector("h3").textContent=b.textContent;
+    const card=document.createElement("div"); card.className="bmcard";
+    card.innerHTML='<div class="bmt"></div><div class="bmp"></div>';
+    if(im){ const i=document.createElement("img"); i.alt=""; i.src=im.src; i.onerror=()=>i.remove(); card.querySelector(".bmp").appendChild(i); }
+    card.querySelector(".bmt").appendChild(b); b.insertAdjacentHTML("afterend","<small>يتم التنفيذ بعد تأكيد الطلب</small>");
+    bb.prepend(card); bb.prepend(head);
+    head.querySelector(".bmx").onclick=closeBox;
+    const c=document.createElement("button"); c.type="button"; c.className="bmcancel"; c.textContent="إلغاء"; c.onclick=closeBox; bb.appendChild(c);
+  }catch(e){}
+}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
