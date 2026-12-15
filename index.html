@@ -3256,7 +3256,7 @@ header .login{order:3}.bal{order:3}
 <div id="upd"><div class="uc"><div class="ur"></div><b>جاري تحديث المتجر</b><div class="uv" id="updV"></div><div class="us" id="updS"></div><div class="ub"><i id="updB"></i></div></div></div>
 <script>
 /* ===== رقم الإصدار: غيّره مع كل رفع جديد ===== */
-const APP_VER = "4.4";
+const APP_VER = "4.5";
 (function(){
 const S=(p,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const IX={x:'<path d="M6 6l12 12M18 6L6 18"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bad:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',warn:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'};
@@ -3873,6 +3873,12 @@ window.U0L = {set:setLang, get:()=>lang};
 #buybox .bmcancel{order:7;grid-column:1;margin:0;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--text);padding:13px;font-weight:800;font-family:inherit}
 #buybox .u0d{max-height:90px;overflow-y:auto}
 body:has(#buybox .buybox) .fab,body:has(#buybox .buybox) .supfab,body:has(#buybox .buybox) .fabmenu{display:none!important}
+/* زر الرجوع بالهيدر (ثابت دائماً، ما بيختفي مع السكرول) */
+#hBack{order:7;display:none;flex:none;width:36px;height:36px;border-radius:50%;background:#121212;border:1px solid #2b2b2b;color:#fff;align-items:center;justify-content:center;padding:0;transition:.2s}
+#hBack.on{display:flex}
+#hBack:active{transform:scale(.92)}
+html[dir=ltr] #hBack{transform:scaleX(-1)}
+body:has(#hBack.on) .pgbar .back,body:has(#hBack.on) #overlay.pview #sheetClose{display:none!important}
 </style>
 <script>
 (function(){
@@ -3897,6 +3903,27 @@ new MutationObserver(()=>{
     const c=document.createElement("button"); c.type="button"; c.className="bmcancel"; c.textContent="إلغاء"; c.onclick=closeBox; bb.appendChild(c);
   }catch(e){}
 }).observe(document.body,{childList:true,subtree:true});
+/* ===== زر رجوع بالهيدر ===== */
+try{
+  const hd=document.querySelector("header"); if(hd && !$("hBack")){
+    const hb=document.createElement("button"); hb.id="hBack"; hb.type="button"; hb.setAttribute("aria-label","رجوع");
+    hb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+    hd.appendChild(hb);
+    const pages=()=>[].slice.call(document.querySelectorAll(".page.show"));
+    const sync=()=>{ const ov=$("overlay"); hb.classList.toggle("on", pages().length>0 || (ov.classList.contains("show") && ov.classList.contains("pview"))); };
+    let t=0; const q=()=>{ if(t) return; t=requestAnimationFrame(()=>{ t=0; sync(); }); };
+    new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:["class"],subtree:true,childList:true});
+    hb.onclick=()=>{
+      const bm=document.querySelector("#buybox .bmx"); if(bm){ bm.click(); return; }
+      const ov=$("overlay");
+      if(ov.classList.contains("show")){ $("sheetClose").click(); return; }
+      const ps=pages(), p=ps[ps.length-1]; if(!p) return;
+      if(p.id==="page"){ $("pgBack").click(); return; }
+      const bk=p.querySelector(".pgbar .back"); if(bk) bk.click(); else p.classList.remove("show");
+    };
+    sync();
+  }
+}catch(e){}
 })();
 </script>
 </body>
