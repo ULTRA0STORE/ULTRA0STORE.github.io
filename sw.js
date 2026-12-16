@@ -1,5 +1,5 @@
 // ULTRA STORE - service worker: صفحة جديدة دايماً + إشعارات النظام
-const V = "u0-v86";
+const V = "u0-v89";
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => self.clients.claim()));

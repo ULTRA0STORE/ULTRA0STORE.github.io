@@ -1053,6 +1053,54 @@ async function view(){
   $("pdq").oninput=draw; draw();
 }
 })();
+
+/* ===== تبويب الـ API للمربوطين ===== */
+(function(){
+  const bar=document.querySelector(".tabs"); if(!bar) return;
+  const nb=document.createElement("button"); nb.textContent="الـ API"; bar.appendChild(nb);
+  nb.onclick=()=>{ tabName="api"; document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===nb)); render(); };
+  const prev=render;
+  render=async function(){ if(tabName==="api") return apiView(); return prev(); };
+})();
+async function apiView(){
+  const v=$("view");
+  const esc2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const showTok=(t)=>{ const box=$("apiTok"); if(!box) return; box.style.display="block"; box.querySelector("code").textContent=t; };
+  v.innerHTML='<div class="card"><b>تفعيل الـ API لزبون</b><div class="muted">اكتب إيميل الزبون</div>'+
+    '<input id="apiEm" placeholder="email@example.com" style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:8px">'+
+    '<button id="apiFind">بحث</button></div><div id="apiRes" style="margin-top:10px"></div></div>'+
+    '<div class="card" id="apiTok" style="display:none"><b>التوكن الجديد (انسخه الحين، ما رح يظهر مرة ثانية)</b><code style="display:block;word-break:break-all;margin-top:8px;direction:ltr"></code>'+
+    '<button class="gray" style="margin-top:8px" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.textContent)">نسخ</button></div>'+
+    '<div class="card"><b>الزبائن اللي عندهم API</b><div id="apiList" class="muted">...</div></div>';
+  const load=async()=>{
+    const {data,error}=await sb.rpc("u0_admin_api_list");
+    if(error) { $("apiList").textContent="خطأ: "+error.message; return; }
+    const rows=data||[];
+    $("apiList").innerHTML = rows.length ? rows.map(r=>'<div style="border-top:1px solid var(--line);padding:8px 0"><div>'+esc2(r.r_email)+'</div>'+
+      '<div class="muted" style="direction:ltr;text-align:left">'+esc2(r.r_prefix||"بدون توكن")+' · '+(r.r_last_used?new Date(r.r_last_used).toLocaleString("ar"):"ما استخدم بعد")+'</div>'+
+      '<div style="display:flex;gap:8px;margin-top:6px"><button class="gray" data-rg="'+r.r_user_id+'">تجديد التوكن</button>'+
+      '<button class="gray" data-off="'+r.r_user_id+'">إيقاف</button></div></div>').join("") : '<div class="muted">ما في زبائن بعد</div>';
+    $("apiList").querySelectorAll("[data-rg]").forEach(b=>b.onclick=async()=>{ if(!confirm("تجديد التوكن؟ القديم رح يوقف فوراً.")) return;
+      const {data,error}=await sb.rpc("u0_admin_api_regen",{p_user:b.dataset.rg}); if(error) return fail(error); showTok(data); load(); });
+    $("apiList").querySelectorAll("[data-off]").forEach(b=>b.onclick=async()=>{ if(!confirm("إيقاف الـ API لهالزبون؟ كل توكناته بتوقف.")) return;
+      const {error}=await sb.rpc("u0_admin_api_set",{p_user:b.dataset.off,p_enabled:false}); if(error) return fail(error); load(); });
+  };
+  $("apiFind").onclick=async()=>{
+    const em=$("apiEm").value.trim().toLowerCase(); if(!em) return;
+    const {data,error}=await sb.from("profiles").select("id,email,api_enabled").eq("email",em).maybeSingle();
+    if(error) return fail(error);
+    if(!data){ $("apiRes").innerHTML='<div class="muted">ما في حساب بهالإيميل</div>'; return; }
+    $("apiRes").innerHTML='<div>'+esc2(data.email)+' · '+(data.api_enabled?'<b>مفعّل</b>':'غير مفعّل')+'</div>'+
+      '<div style="display:flex;gap:8px;margin-top:8px">'+
+      (data.api_enabled
+        ? '<button id="apiRg">تجديد التوكن</button><button class="gray" id="apiOff">إيقاف</button>'
+        : '<button id="apiOn">تفعيل الـ API</button>')+'</div>';
+    if($("apiOn")) $("apiOn").onclick=async()=>{ const {error}=await sb.rpc("u0_admin_api_set",{p_user:data.id,p_enabled:true}); if(error) return fail(error); const {data:t,error:e2}=await sb.rpc("u0_admin_api_regen",{p_user:data.id}); if(e2) return fail(e2); showTok(t); load(); $("apiRes").innerHTML=""; };
+    if($("apiRg")) $("apiRg").onclick=async()=>{ if(!confirm("تجديد التوكن؟ القديم رح يوقف فوراً.")) return; const {data:t,error:e}=await sb.rpc("u0_admin_api_regen",{p_user:data.id}); if(e) return fail(e); showTok(t); load(); };
+    if($("apiOff")) $("apiOff").onclick=async()=>{ if(!confirm("إيقاف الـ API؟")) return; const {error:e}=await sb.rpc("u0_admin_api_set",{p_user:data.id,p_enabled:false}); if(e) return fail(e); $("apiRes").innerHTML=""; load(); };
+  };
+  load();
+}
 </script>
 </body>
 </html>
