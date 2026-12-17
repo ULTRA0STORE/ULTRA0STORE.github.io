@@ -3257,7 +3257,7 @@ header .login{order:3}.bal{order:3}
 <div id="upd"><div class="uc"><div class="ur"></div><b>جاري تحديث المتجر</b><div class="uv" id="updV"></div><div class="us" id="updS"></div><div class="ub"><i id="updB"></i></div></div></div>
 <script>
 /* ===== رقم الإصدار: غيّره مع كل رفع جديد ===== */
-const APP_VER = "5.0";
+const APP_VER = "5.2";
 (function(){
 const S=(p,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const IX={x:'<path d="M6 6l12 12M18 6L6 18"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bad:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',warn:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'};
@@ -3929,88 +3929,139 @@ try{
 </script>
 
 <style id="u0api">
-#apiPg .apib{padding:0 14px 40px;max-width:900px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;box-sizing:border-box}
-#apiPg .apib>*{min-width:0}
-#apiPg .apic{min-width:0;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
-#apiPg .apic h3{font-size:16px;font-weight:800;margin-bottom:8px}
-#apiPg .apic p{font-size:13.5px;color:var(--muted);line-height:1.7}
-#apiPg pre{background:#0d0d0d;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;direction:ltr;text-align:left;font-size:12px;line-height:1.6;color:#e8e8e8;margin:8px 0}
-#apiPg code{direction:ltr;unicode-bidi:isolate}
-#apiPg .ep{display:flex;gap:8px;align-items:center;margin:6px 0}
-#apiPg .m{font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:#222;color:#ddd;direction:ltr}
-#apiPg .m.p{background:rgba(224,30,55,.18);color:#ff8f9c}
-#apiPg table{width:100%;border-collapse:collapse;font-size:13px}
-#apiPg td{border-top:1px solid var(--line);padding:8px 4px;vertical-align:top}
-#apiPg td:first-child{direction:ltr;text-align:left;white-space:nowrap;font-weight:800}
-#apiPg .tokbox{display:flex;gap:8px;align-items:center;background:#0d0d0d;border:1px solid var(--line);border-radius:12px;padding:10px;direction:ltr;word-break:break-all;font-size:12px}
-#apiPg .tokbox span{flex:1}
-#apiPg .btnr{background:var(--main);color:#fff;border:0;border-radius:999px;padding:11px 16px;font-weight:800;font-family:inherit;cursor:pointer}
-#apiPg .btng{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:700;font-family:inherit;cursor:pointer}
-#apiPg .warn{font-size:12.5px;color:#f5b041;margin-top:8px}
+#apiPg .apib{padding:0 14px 40px;max-width:640px;margin:0 auto;width:100%;box-sizing:border-box}
+.adx{direction:rtl;font-family:Cairo,sans-serif;color:var(--text);text-align:right}
+.adx *{box-sizing:border-box}
+.adx .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:0 0 14px;min-width:0;color:inherit;text-decoration:none}
+.adx .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.adx .ch h3{font-size:18px;font-weight:800;margin:0}
+.adx .ch svg{color:var(--main2);flex:none}
+.adx .tk{direction:ltr;text-align:left;display:flex;align-items:center;gap:10px;background:#0a0a0a;border:1px solid var(--line);border-radius:14px;padding:14px;font:600 14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e8e8e8}
+.adx .tk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adx .row{display:flex;gap:10px;margin-top:12px}
+.adx .b1,.adx .b2{height:50px;border-radius:999px;font:800 16px Cairo,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.adx .b1{flex:1;border:0;color:#fff;background:linear-gradient(180deg,#d0132d,#9d0018);box-shadow:0 8px 20px rgba(224,30,55,.25)}
+.adx .b2{padding:0 18px;background:transparent;border:1px solid var(--main2);color:#ff4d63}
+.adx .b1:disabled,.adx .b2:disabled{opacity:.6}
+.adx .l{display:block;color:var(--muted);font-size:13px;line-height:1.8;margin:0 0 8px}
+.adx textarea,.adx .in{width:100%;background:#0a0a0a;border:1px solid var(--line);border-radius:14px;color:#e8e8e8;padding:12px 14px;font:500 14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;text-align:left;outline:none}
+.adx textarea{min-height:92px;resize:vertical}
+.adx textarea:focus,.adx .in:focus{border-color:var(--main2)}
+.adx .in::placeholder,.adx textarea::placeholder{color:#6d6d6d}
+.adx .lk{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:15px}
+.adx .lk svg{color:var(--main2);flex:none}
+.adx .ds{color:var(--muted);font-size:13px;line-height:1.9;margin:10px 2px}
+.adx .wn{color:#f5b041;font-size:12.5px;line-height:1.8;margin:10px 2px 0}
+.adx .dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 4px 8px}
+.adx .dh h2{font-size:22px;font-weight:800;margin:0}
+.adx .dh svg{color:var(--main2)}
+.adx .dn{color:var(--muted);font-size:13px;line-height:1.9;margin:0 4px 14px;direction:rtl}
+.adx .dn bdi,.adx .ds bdi,.adx .l bdi{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#d9d9d9}
+.adx details.ep{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:0 0 12px;overflow:hidden}
+.adx details.ep>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 16px;cursor:pointer;font-weight:800;font-size:16px;-webkit-tap-highlight-color:transparent}
+.adx details.ep>summary::-webkit-details-marker{display:none}
+.adx .ep .chev{display:flex;color:var(--muted);transition:transform .2s}
+.adx details[open].ep .chev{transform:rotate(180deg)}
+.adx .ep .mt{margin-inline-start:auto;font:800 11px ui-monospace,Menlo,monospace;padding:4px 9px;border-radius:8px;background:rgba(179,0,27,.22);color:#ff5468;direction:ltr}
+.adx .eb{padding:0 14px 14px}
+.adx .url{direction:ltr;display:flex;align-items:center;gap:8px;background:#0a0a0a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:500 13px ui-monospace,Menlo,Consolas,monospace;color:#e0e0e0}
+.adx .url span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.adx .cp{background:none;border:0;color:var(--muted);padding:2px;cursor:pointer;display:flex;flex:none}
+.adx .cdw{position:relative}
+.adx .cdw .cp{position:absolute;top:11px;left:11px;z-index:1}
+.adx pre.cd{direction:ltr;text-align:left;background:#0a0a0a;border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 42px;margin:0;overflow-x:auto;font:500 12.5px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e8e8e8;white-space:pre;-webkit-overflow-scrolling:touch}
+.adx .er{direction:ltr;text-align:left;font:500 13px/2 ui-monospace,Menlo,Consolas,monospace;color:#d9d9d9}
+.adx .er{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.adx .er div{white-space:nowrap}
+.adx .er b{display:inline-block;min-width:44px;color:#ff5468}
 </style>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const BASE = SB_URL + "/functions/v1/api/v1";
-  const ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/><path d="M14 4l-4 16"/></svg>';
-  const mb=$("mApi"); if(mb){ mb.innerHTML=ICON+'<span>الـ API</span>'; }
+  const IC = {"key": "<circle cx=\"7.5\" cy=\"15.5\" r=\"4.5\"/><path d=\"M10.7 12.3 21 2\"/><path d=\"m16 7 3 3\"/><path d=\"m14 9 2 2\"/>", "term": "<path d=\"m4 17 6-6-6-6\"/><path d=\"M12 19h8\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18\"/><path d=\"M12 3a14 14 0 0 1 0 18\"/><path d=\"M12 3a14 14 0 0 0 0 18\"/>", "save": "<path d=\"M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M17 21v-8H7v8\"/><path d=\"M7 3v5h8\"/>", "trash": "<path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/><path d=\"m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/>", "refresh": "<path d=\"M21 12a9 9 0 0 0-15-6.7L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M3 12a9 9 0 0 0 15 6.7L21 16\"/><path d=\"M21 21v-5h-5\"/>", "book": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/>", "chev": "<path d=\"m6 9 6 6 6-6\"/>", "webhook": "<path d=\"M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2\"/><path d=\"m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06\"/><path d=\"m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8\"/>"};
+  const sv=(k,s)=>'<svg viewBox="0 0 24 24" width="'+(s||20)+'" height="'+(s||20)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
+  const say=m=>{ try{ if(typeof toast==="function") toast(m); else alert(m); }catch(e){} };
+  const DOC = "<div class=\"dh\"><h2>توثيق الـ API<\/h2><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/><\/svg><\/div><p class=\"dn\">كل الطلبات تتطلب ترويسة <bdi>Authorization: Bearer us_live_...<\/bdi> — الحد 60 طلب/دقيقة لكل حساب.<\/p><details class=\"ep\" open><summary><span class=\"chev\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/><\/svg><\/span><span>التحقق من الرصيد<\/span><span class=\"mt\">GET<\/span><\/summary><div class=\"eb\"><div class=\"url\"><span>__BASE__/balance<\/span><button class=\"cp\" type=\"button\" aria-label=\"نسخ\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/><\/svg><\/button><\/div><p class=\"ds\">يعيد رصيد حسابك الحالي بالدولار.<\/p><div class=\"cdw\"><button class=\"cp\" type=\"button\" aria-label=\"نسخ\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/><\/svg><\/button><pre class=\"cd\">curl -H \"Authorization: Bearer us_live_xxx\" \\\n  __BASE__/balance\n\n{\n  \"status\": \"success\",\n  \"balance\": 125.500,\n  \"currency\": \"USD\"\n}<\/pre><\/div><\/div><\/details><details class=\"ep\"><summary><span class=\"chev\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/><\/svg><\/span><span>جلب المنتجات<\/span><span class=\"mt\">GET<\/span><\/summary><div class=\"eb\"><div class=\"url\"><span>__BASE__/products<\/span><button class=\"cp\" type=\"button\" aria-label=\"نسخ\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/><\/svg><\/button><\/div><p class=\"ds\">يعيد المنتجات المتاحة وأسعارها. المنتجات ذات الباقات فيها qty_options (الكميات المسموحة فقط).<\/p><div class=\"cdw\"><button class=\"cp\" type=\"button\" aria-label=\"نسخ\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/><\/svg><\/button><pre class=\"cd\">curl -H \"Authorization: Bearer us_live_xxx\" \\\n  __BASE__/products\n\n{\n  \"status\": \"success\",\n  \"products\": [\n    {\n      \"id\": 1202,\n      \"game\": \"Free Fire\",\n      \"name\": \"Free Fire 100 Diamonds\",\n      \"price\": 0.950,\n      \"currency\": \"USD\",\n      \"qty_min\": 1,\n      \"qty_max\": 1,\n      \"qty_options\": null\n    }\n  ]\n}<\/pre><\/div><\/div><\/details><details class=\"ep\"><summary><span class=\"chev\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/><\/svg><\/span><span>إنشاء طلب<\/span><span class=\"mt\">POST<\/span><\/summary><div class=\"eb\"><div class=\"url\"><span>__BASE__/order<\/span><button class=\"cp\" type=\"button\" aria-label=\"نسخ\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/><\/svg><\/button><\/div><p class=\"ds\">product_id (مطلوب)، player_id (مطلوب)، qty (اختياري، الافتراضي 1 — للمنتجات ذات الباقات لازم تكون من qty_options).<\/p><div class=\"cdw\"><button class=\"cp\" type=\"button\" aria-label=\"نسخ\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/><\/svg><\/button><pre class=\"cd\">curl -X POST -H \"Authorization: Bearer us_live_xxx\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_id\":1202,\"player_id\":\"123456789\",\"qty\":1}' \\\n  __BASE__/order\n\n// success (201)\n{\n  \"status\": \"success\",\n  \"order_id\": 123,\n  \"total\": 0.950,\n  \"balance\": 124.550\n}\n\n// error\n{ \"status\": \"error\", \"code\": \"insufficient_balance\", \"message\": \"...\" }<\/pre><\/div><\/div><\/details><details class=\"ep\"><summary><span class=\"chev\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/><\/svg><\/span><span>حالة الطلب<\/span><span class=\"mt\">GET<\/span><\/summary><div class=\"eb\"><div class=\"url\"><span>__BASE__/order/{id}<\/span><button class=\"cp\" type=\"button\" aria-label=\"نسخ\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/><\/svg><\/button><\/div><p class=\"ds\">استعلم عن حالة الطلب باستخدام order_id الذي عاد عند الإنشاء. الحالات: pending | done | rejected (المرفوض يرجع رصيده تلقائياً).<\/p><div class=\"cdw\"><button class=\"cp\" type=\"button\" aria-label=\"نسخ\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/><\/svg><\/button><pre class=\"cd\">curl -H \"Authorization: Bearer us_live_xxx\" \\\n  __BASE__/order/123\n\n{\n  \"status\": \"success\",\n  \"order\": {\n    \"id\": 123,\n    \"product\": \"Free Fire 100 Diamonds\",\n    \"price\": 0.950,\n    \"qty\": 1,\n    \"player_id\": \"123456789\",\n    \"state\": \"done\",\n    \"provider_state\": null,\n    \"details\": \"...\",\n    \"created_at\": \"2026-01-01T10:00:00Z\"\n  }\n}<\/pre><\/div><\/div><\/details><details class=\"ep\"><summary><span class=\"chev\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/><\/svg><\/span><span>إشعارات Webhook<\/span><span class=\"mt\">POST<\/span><\/summary><div class=\"eb\"><p class=\"ds\" style=\"margin-top:2px\">إذا حطيت رابط Webhook (https) بإعدادات الاتصال، منرسل له طلب POST عند كل تغيّر بحالة طلب أنشأتو من الـ API.<\/p><div class=\"cdw\"><button class=\"cp\" type=\"button\" aria-label=\"نسخ\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/><\/svg><\/button><pre class=\"cd\">{\n  \"event\": \"order.updated\",\n  \"order_id\": 123,\n  \"state\": \"done\",\n  \"product\": \"Free Fire 100 Diamonds\",\n  \"qty\": 1,\n  \"player_id\": \"123456789\",\n  \"details\": \"...\"\n}<\/pre><\/div><\/div><\/details><div class=\"card\"><div class=\"ch\"><h3>رموز الأخطاء<\/h3><\/div><div class=\"er\"><div><b>400<\/b> Bad request / invalid quantity<\/div><div><b>401<\/b> Invalid or missing token<\/div><div><b>402<\/b> Insufficient balance<\/div><div><b>403<\/b> IP not allowed<\/div><div><b>404<\/b> Product / order not found<\/div><div><b>409<\/b> Out of stock<\/div><div><b>429<\/b> Rate limit exceeded<\/div><\/div><\/div>".replace(/__BASE__/g, BASE);
+  const EXA = "<div class=\"card\"><div class=\"ch\"><h3>مثال على الطلب<\/h3><\/div><div class=\"cdw\"><button class=\"cp\" type=\"button\" aria-label=\"نسخ\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/><\/svg><\/button><pre class=\"cd\">POST __BASE__/order\nAuthorization: Bearer us_live_xxx\nContent-Type: application/json\n\n{\n  \"product_id\": 1202,\n  \"player_id\": \"123456789\",\n  \"qty\": 1\n}\n\n// success\n{ \"status\": \"success\", \"order_id\": 123, \"total\": 0.950, \"balance\": 124.550 }\n\n// error\n{ \"status\": \"error\", \"code\": \"...\", \"message\": \"...\" }<\/pre><\/div><p class=\"ds\">الحد: 60 طلب في الدقيقة، يتم خصم الرصيد تلقائياً.<\/p><\/div>".replace(/__BASE__/g, BASE);
+  function adxBind(root, done){
+  root.addEventListener("click", function(e){
+    var b=e.target.closest(".cp"); if(!b||!root.contains(b)) return;
+    var w=b.closest(".cdw"), u=b.closest(".url"), t="";
+    if(w) t=w.querySelector("pre").innerText; else if(u) t=u.querySelector("span").innerText;
+    if(!t) return;
+    var ok=function(){ if(done) done("تم النسخ"); };
+    var fb=function(){ try{ var a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); ok(); }catch(x){} };
+    try{ navigator.clipboard.writeText(t).then(ok, fb); }catch(x){ fb(); }
+  });
+}
 
+  const mb=$("mApi"); if(mb){ mb.innerHTML=sv("term")+'<span>الـ API</span>'; }
   const pg=document.createElement("div"); pg.className="page"; pg.id="apiPg";
-  pg.innerHTML='<div class="pgbar"><button class="back" aria-label="رجوع">&rsaquo;</button><h2>الـ API</h2></div><div class="pgbody"><div class="apib" id="apiBody"></div></div>';
+  pg.innerHTML='<div class="pgbar"><button class="back" aria-label="رجوع">&rsaquo;</button><h2 style="display:flex;align-items:center;gap:8px">إدارة الـ API<span style="color:var(--main2);display:flex">'+sv("key",24)+'</span></h2></div>'+
+    '<div class="pgbody"><div class="adx apib" id="apiBody"></div></div>';
   document.body.appendChild(pg);
+  adxBind(pg, say);
 
-  const CODE_CURL = 'curl '+BASE+'/balance \\\n  -H "Authorization: Bearer ut_xxxxxxxx"';
-  const CODE_JS = 'const r = await fetch("'+BASE+'/order", {\n  method: "POST",\n  headers: {\n    "Authorization": "Bearer ut_xxxxxxxx",\n    "Content-Type": "application/json"\n  },\n  body: JSON.stringify({ product_id: 1202, player_id: "0933000000", qty: 1.92 })\n});\nconst data = await r.json();';
+  const MSG = {bad_ip:"عنوان IP غير صحيح", bad_webhook:"رابط Webhook غير صالح (لازم https وعنوان عام)", api_disabled:"الـ API غير مفعّل على حسابك", not_logged_in:"سجّل دخول أولاً"};
+  const errTxt = e => { const m=String((e&&e.message)||e||""); for(const k in MSG) if(m.indexOf(k)>-1) return MSG[k]; return m; };
 
-  function render(tok){
-    const B=$("apiBody");
-    B.innerHTML=
-    '<div class="apic" id="apiTokCard"><h3>التوكن الخاص بك</h3><div id="apiTokInner"><p>جاري التحميل...</p></div></div>'+
-    '<div class="apic"><h3>الرابط الأساسي</h3><div class="tokbox"><span>'+esc(BASE)+'</span><button class="btng" data-cp="'+esc(BASE)+'">نسخ</button></div></div>'+
-    '<div class="apic"><h3>المصادقة</h3><p>كل طلب لازم يحمل هالهيدر. التوكن يبدأ بـ <code>ut_</code>.</p><pre>Authorization: Bearer ut_xxxxxxxx</pre></div>'+
-    '<div class="apic"><h3>الأنواع</h3>'+
-      '<div class="ep"><span class="m">GET</span><code>/balance</code></div><p>رصيدك الحالي بالدولار.</p>'+
-      '<div class="ep"><span class="m">GET</span><code>/products</code></div><p>المنتجات المتاحة مع السعر، وقائمة الكميات إذا المنتج إله باقات.</p>'+
-      '<div class="ep"><span class="m p">POST</span><code>/order</code></div><p>إنشاء طلب. الجسم (JSON): <code>product_id</code> و<code>player_id</code> و<code>qty</code> (اختياري، الافتراضي 1).</p>'+
-      '<div class="ep"><span class="m">GET</span><code>/order/{id}</code></div><p>حالة طلبك وتفاصيله.</p>'+
-    '</div>'+
-    '<div class="apic"><h3>مثال curl</h3><pre>'+esc(CODE_CURL)+'</pre><h3 style="margin-top:12px">مثال JavaScript</h3><pre>'+esc(CODE_JS)+'</pre></div>'+
-    '<div class="apic"><h3>مثال رد ناجح</h3><pre>'+esc('{\n  "status": "success",\n  "order_id": 123,\n  "total": 1.92,\n  "balance": 10.5\n}')+'</pre></div>'+
-    '<div class="apic"><h3>رموز الأخطاء</h3><table>'+
-      '<tr><td>401</td><td>التوكن غلط أو مفقود</td></tr>'+
-      '<tr><td>402</td><td>رصيدك غير كافٍ</td></tr>'+
-      '<tr><td>404</td><td>المنتج أو الطلب غير موجود</td></tr>'+
-      '<tr><td>400</td><td>البيانات أو الكمية غير صحيحة</td></tr>'+
-      '<tr><td>409</td><td>الكمية غير متوفرة حالياً</td></tr>'+
-      '<tr><td>429</td><td>تجاوزت الحد المسموح</td></tr>'+
-    '</table></div>'+
-    '<div class="apic"><h3>ملاحظات</h3><p>الحد: 60 طلب بالدقيقة لكل توكن. الأسعار بالدولار حسب قائمة المنتجات. التوكن سري، لا تحطو بكود بالمتصفح أو بمكان عام.</p></div>';
-    B.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{ try{ navigator.clipboard.writeText(b.dataset.cp); b.textContent="تم"; }catch(e){} });
+  function build(){
+    $("apiBody").innerHTML='<div id="apiTop"></div>'+
+      '<a class="card lk" href="api-docs.html" target="_blank" rel="noopener"><span>صفحة التوثيق الكاملة للمبرمجين — <bdi dir="ltr">/api-docs</bdi></span>'+sv("book",22)+'</a>'+
+      EXA+DOC;
   }
 
-  async function fillToken(){
-    const box=$("apiTokInner"); if(!box) return;
+  async function fillTop(){
+    const T=$("apiTop"); if(!T) return;
+    T.innerHTML='<div class="card"><p class="ds" style="margin:0">جاري التحميل...</p></div>';
     let sess=null; try{ const r=await sb.auth.getSession(); sess=r.data.session; }catch(e){}
-    if(!sess){ box.innerHTML='<p>سجّل دخول عشان تشوف توكنك وتجدّده.</p>'; return; }
+    if(!sess){ T.innerHTML='<div class="card"><p class="ds" style="margin:0">سجّل دخول لإدارة التوكن وإعدادات الاتصال.</p></div>'; return; }
     const {data,error}=await sb.rpc("u0_my_api");
-    if(error){ box.innerHTML='<p>صار خطأ: '+esc(error.message)+'</p>'; return; }
-    if(!data || !data.enabled){ box.innerHTML='<p>الـ API غير مفعّل على حسابك. تواصل مع الدعم لتفعيله.</p>'; return; }
-    box.innerHTML=
-      '<div class="tokbox"><span>'+esc(data.prefix? data.prefix+'…' : 'ما في توكن بعد')+'</span></div>'+
-      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btnr" id="apiRegen">تجديد التوكن</button></div>'+
-      '<div class="warn">تجديد التوكن بيوقف القديم فوراً.</div>';
+    if(error){ T.innerHTML='<div class="card"><p class="ds" style="margin:0">صار خطأ: '+esc(errTxt(error))+'</p></div>'; return; }
+    if(!data || !data.enabled){ T.innerHTML='<div class="card"><p class="ds" style="margin:0">الـ API غير مفعّل على حسابك. تواصل مع الدعم لتفعيله.</p></div>'; return; }
+    const masked = data.prefix ? data.prefix+"\u2022".repeat(18) : "لا يوجد توكن بعد — اضغط تجديد التوكن";
+    const oldTok = data.prefix && !data.token;
+    T.innerHTML=
+      '<div class="card"><div class="ch"><h3>التوكن الخاص بك</h3>'+sv("term",22)+'</div>'+
+        '<div class="tk" id="apiTk"><span>'+esc(masked)+'</span>'+(data.token?'<button class="cp" id="apiCpTok" type="button" aria-label="نسخ التوكن">'+sv("copy",20)+'</button>':'')+'</div>'+
+        (oldTok?'<div class="wn">هذا توكن قديم ما بينعرض كامل. اضغط تجديد التوكن لتقدر تنسخه.</div>':'')+
+        '<div class="row"><button class="b1" id="apiRegen" type="button">تجديد التوكن '+sv("refresh",18)+'</button>'+
+        '<button class="b2" id="apiRev" type="button">إبطال '+sv("trash",18)+'</button></div></div>'+
+      '<div class="card"><div class="ch"><h3>إعدادات الاتصال</h3>'+sv("globe",22)+'</div>'+
+        '<label class="l">عناوين IP المسموح لها (عنوان في كل سطر — اتركها فارغة للسماح للجميع)</label>'+
+        '<textarea id="apiIps" placeholder="203.0.113.10&#10;198.51.100.24"></textarea>'+
+        '<label class="l" style="margin-top:14px">رابط Webhook (https) — نرسل إليه تحديثات حالة الطلب</label>'+
+        '<input class="in" id="apiWh" inputmode="url" autocomplete="off" placeholder="https://your-site.com/hooks/ultra-store">'+
+        '<div class="row"><button class="b1" id="apiSave" type="button">حفظ الإعدادات '+sv("save",18)+'</button></div></div>';
+    $("apiIps").value=data.ips||""; $("apiWh").value=data.webhook||"";
+    if(data.token) $("apiCpTok").onclick=()=>{ try{ navigator.clipboard.writeText(data.token).then(()=>say("تم نسخ التوكن"),()=>say("ما قدرت انسخ")); }catch(x){ say("ما قدرت انسخ"); } };
+
     $("apiRegen").onclick=async()=>{
       if(!confirm("تجديد التوكن؟ القديم رح يوقف فوراً.")) return;
-      const {data:t,error:e}=await sb.rpc("u0_my_api_regen");
-      if(e){ alert("خطأ: "+e.message); return; }
-      box.innerHTML='<div class="warn">انسخ التوكن الحين، ما رح يظهر مرة ثانية:</div><div class="tokbox" style="margin-top:8px"><span id="apiNewTok">'+esc(t)+'</span><button class="btng" id="apiCp">نسخ</button></div>';
-      $("apiCp").onclick=()=>{ try{ navigator.clipboard.writeText(t); $("apiCp").textContent="تم"; }catch(x){} };
+      const b=$("apiRegen"); b.disabled=true;
+      const {data:t,error:e}=await sb.rpc("u0_my_api_regen"); b.disabled=false;
+      if(e){ say(errTxt(e)); return; }
+      say("تم تجديد التوكن"); fillTop();
+    };
+    $("apiRev").onclick=async()=>{
+      if(!confirm("إبطال التوكن؟ أي ربط شغّال فيه رح يوقف.")) return;
+      const {error:e}=await sb.rpc("u0_my_api_revoke");
+      if(e){ say(errTxt(e)); return; }
+      say("تم إبطال التوكن"); fillTop();
+    };
+    $("apiSave").onclick=async()=>{
+      const b=$("apiSave"); b.disabled=true;
+      const {error:e}=await sb.rpc("u0_my_api_save",{p_ips:$("apiIps").value, p_webhook:$("apiWh").value.trim()});
+      b.disabled=false;
+      if(e){ say(errTxt(e)); return; }
+      say("تم الحفظ");
     };
   }
 
   function openApi(){
-    render(); fillToken();
+    build(); fillTop();
     pg.classList.add("show"); pg.scrollTop=0; document.body.classList.add("acc-open");
     try{ if(typeof toggleMenu==="function") toggleMenu(false); }catch(e){}
   }

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>توثيق الـ API | ULTRA STORE</title>
+<meta name="description" content="توثيق واجهة الـ API لمتجر ULTRA STORE: الرصيد، المنتجات، إنشاء الطلبات وحالتها.">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#111111;--card2:#1c1c1c;--line:#262626;--main:#b3001b;--main2:#e01e37;--text:#f6ecec;--muted:#a58b8e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,sans-serif}
+body{min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:20px 14px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 18px}
+.top a.home{color:var(--text);text-decoration:none;font-weight:800;font-size:15px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:9px 16px}
+.top h1{font-size:24px;font-weight:800;margin:0;display:flex;align-items:center;gap:8px}
+.adx{direction:rtl;font-family:Cairo,sans-serif;color:var(--text);text-align:right}
+.adx *{box-sizing:border-box}
+.adx .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:0 0 14px;min-width:0;color:inherit;text-decoration:none}
+.adx .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.adx .ch h3{font-size:18px;font-weight:800;margin:0}
+.adx .ch svg{color:var(--main2);flex:none}
+.adx .tk{direction:ltr;text-align:left;background:#0a0a0a;border:1px solid var(--line);border-radius:14px;padding:14px;font:600 14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e8e8e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adx .tk.full{white-space:normal;word-break:break-all;overflow:visible}
+.adx .row{display:flex;gap:10px;margin-top:12px}
+.adx .b1,.adx .b2{height:50px;border-radius:999px;font:800 16px Cairo,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.adx .b1{flex:1;border:0;color:#fff;background:linear-gradient(180deg,#d0132d,#9d0018);box-shadow:0 8px 20px rgba(224,30,55,.25)}
+.adx .b2{padding:0 18px;background:transparent;border:1px solid var(--main2);color:#ff4d63}
+.adx .b1:disabled,.adx .b2:disabled{opacity:.6}
+.adx .l{display:block;color:var(--muted);font-size:13px;line-height:1.8;margin:0 0 8px}
+.adx textarea,.adx .in{width:100%;background:#0a0a0a;border:1px solid var(--line);border-radius:14px;color:#e8e8e8;padding:12px 14px;font:500 14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;text-align:left;outline:none}
+.adx textarea{min-height:92px;resize:vertical}
+.adx textarea:focus,.adx .in:focus{border-color:var(--main2)}
+.adx .in::placeholder,.adx textarea::placeholder{color:#6d6d6d}
+.adx .lk{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:15px}
+.adx .lk svg{color:var(--main2);flex:none}
+.adx .ds{color:var(--muted);font-size:13px;line-height:1.9;margin:10px 2px}
+.adx .wn{color:#f5b041;font-size:12.5px;line-height:1.8;margin:10px 2px 0}
+.adx .dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 4px 8px}
+.adx .dh h2{font-size:22px;font-weight:800;margin:0}
+.adx .dh svg{color:var(--main2)}
+.adx .dn{color:var(--muted);font-size:13px;line-height:1.9;margin:0 4px 14px;direction:rtl}
+.adx .dn bdi,.adx .ds bdi,.adx .l bdi{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#d9d9d9}
+.adx details.ep{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:0 0 12px;overflow:hidden}
+.adx details.ep>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 16px;cursor:pointer;font-weight:800;font-size:16px;-webkit-tap-highlight-color:transparent}
+.adx details.ep>summary::-webkit-details-marker{display:none}
+.adx .ep .chev{display:flex;color:var(--muted);transition:transform .2s}
+.adx details[open].ep .chev{transform:rotate(180deg)}
+.adx .ep .mt{margin-inline-start:auto;font:800 11px ui-monospace,Menlo,monospace;padding:4px 9px;border-radius:8px;background:rgba(179,0,27,.22);color:#ff5468;direction:ltr}
+.adx .eb{padding:0 14px 14px}
+.adx .url{direction:ltr;display:flex;align-items:center;gap:8px;background:#0a0a0a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:500 13px ui-monospace,Menlo,Consolas,monospace;color:#e0e0e0}
+.adx .url span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.adx .cp{background:none;border:0;color:var(--muted);padding:2px;cursor:pointer;display:flex;flex:none}
+.adx .cdw{position:relative}
+.adx .cdw .cp{position:absolute;top:11px;left:11px;z-index:1}
+.adx pre.cd{direction:ltr;text-align:left;background:#0a0a0a;border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 42px;margin:0;overflow-x:auto;font:500 12.5px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e8e8e8;white-space:pre;-webkit-overflow-scrolling:touch}
+.adx .er{direction:ltr;text-align:left;font:500 13px/2 ui-monospace,Menlo,Consolas,monospace;color:#d9d9d9}
+.adx .er{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.adx .er div{white-space:nowrap}
+.adx .er b{display:inline-block;min-width:44px;color:#ff5468}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1><span style="color:var(--main2);display:flex"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/><path d="m14 9 2 2"/></svg></span> واجهة الـ API</h1><a class="home" href="./">الرجوع للمتجر</a></div>
+  <div class="adx">
+    <div class="card"><div class="ch"><h3>الرابط الأساسي</h3><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg></div><div class="url"><span>https://sbzdkuyxccfyvktjhdas.supabase.co/functions/v1/api/v1</span><button class="cp" type="button" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+      <p class="ds">لتفعيل الـ API على حسابك تواصل مع الدعم، وبعدها بتلاقي التوكن بالمتجر: القائمة ثم «الـ API».</p></div>
+    <div class="dh"><h2>توثيق الـ API</h2><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div><p class="dn">كل الطلبات تتطلب ترويسة <bdi>Authorization: Bearer us_live_...</bdi> — الحد 60 طلب/دقيقة لكل حساب.</p><details class="ep" open><summary><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><span>التحقق من الرصيد</span><span class="mt">GET</span></summary><div class="eb"><div class="url"><span>https://sbzdkuyxccfyvktjhdas.supabase.co/functions/v1/api/v1/balance</span><button class="cp" type="button" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><p class="ds">يعيد رصيد حسابك الحالي بالدولار.</p><div class="cdw"><button class="cp" type="button" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button><pre class="cd">curl -H "Authorization: Bearer us_live_xxx" \
+  https://sbzdkuyxccfyvktjhdas.supabase.co/functions/v1/api/v1/balance
+
+{
+  "status": "success",
+  "balance": 125.500,
+  "currency": "USD"
+}</pre></div></div></details><details class="ep"><summary><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><span>جلب المنتجات</span><span class="mt">GET</span></summary><div class="eb"><div class="url"><span>https://sbzdkuyxccfyvktjhdas.supabase.co/functions/v1/api/v1/products</span><button class="cp" type="button" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><p class="ds">يعيد المنتجات المتاحة وأسعارها. المنتجات ذات الباقات فيها qty_options (الكميات المسموحة فقط).</p><div class="cdw"><button class="cp" type="button" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button><pre class="cd">curl -H "Authorization: Bearer us_live_xxx" \
+  https://sbzdkuyxccfyvktjhdas.supabase.co/functions/v1/api/v1/products
+
+{
+  "status": "success",
+  "products": [
+    {
+      "id": 1202,
+      "game": "Free Fire",
+      "name": "Free Fire 100 Diamonds",
+      "price": 0.950,
+      "currency": "USD",
+      "qty_min": 1,
+      "qty_max": 1,
+      "qty_options": null
+    }
+  ]
+}</pre></div></div></details><details class="ep"><summary><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><span>إنشاء طلب</span><span class="mt">POST</span></summary><div class="eb"><div class="url"><span>https://sbzdkuyxccfyvktjhdas.supabase.co/functions/v1/api/v1/order</span><button class="cp" type="button" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><p class="ds">product_id (مطلوب)، player_id (مطلوب)، qty (اختياري، الافتراضي 1 — للمنتجات ذات الباقات لازم تكون من qty_options).</p><div class="cdw"><button class="cp" type="button" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button><pre class="cd">curl -X POST -H "Authorization: Bearer us_live_xxx" \
+  -H "Content-Type: application/json" \
+  -d '{"product_id":1202,"player_id":"123456789","qty":1}' \
+  https://sbzdkuyxccfyvktjhdas.supabase.co/functions/v1/api/v1/order
+
+// success (201)
+{
+  "status": "success",
+  "order_id": 123,
+  "total": 0.950,
+  "balance": 124.550
+}
+
+// error
+{ "status": "error", "code": "insufficient_balance", "message": "..." }</pre></div></div></details><details class="ep"><summary><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><span>حالة الطلب</span><span class="mt">GET</span></summary><div class="eb"><div class="url"><span>https://sbzdkuyxccfyvktjhdas.supabase.co/functions/v1/api/v1/order/{id}</span><button class="cp" type="button" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><p class="ds">استعلم عن حالة الطلب باستخدام order_id الذي عاد عند الإنشاء. الحالات: pending | done | rejected (المرفوض يرجع رصيده تلقائياً).</p><div class="cdw"><button class="cp" type="button" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button><pre class="cd">curl -H "Authorization: Bearer us_live_xxx" \
+  https://sbzdkuyxccfyvktjhdas.supabase.co/functions/v1/api/v1/order/123
+
+{
+  "status": "success",
+  "order": {
+    "id": 123,
+    "product": "Free Fire 100 Diamonds",
+    "price": 0.950,
+    "qty": 1,
+    "player_id": "123456789",
+    "state": "done",
+    "provider_state": null,
+    "details": "...",
+    "created_at": "2026-01-01T10:00:00Z"
+  }
+}</pre></div></div></details><details class="ep"><summary><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><span>إشعارات Webhook</span><span class="mt">POST</span></summary><div class="eb"><p class="ds" style="margin-top:2px">إذا حطيت رابط Webhook (https) بإعدادات الاتصال، منرسل له طلب POST عند كل تغيّر بحالة طلب أنشأتو من الـ API.</p><div class="cdw"><button class="cp" type="button" aria-label="نسخ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button><pre class="cd">{
+  "event": "order.updated",
+  "order_id": 123,
+  "state": "done",
+  "product": "Free Fire 100 Diamonds",
+  "qty": 1,
+  "player_id": "123456789",
+  "details": "..."
+}</pre></div></div></details><div class="card"><div class="ch"><h3>رموز الأخطاء</h3></div><div class="er"><div><b>400</b> Bad request / invalid quantity</div><div><b>401</b> Invalid or missing token</div><div><b>402</b> Insufficient balance</div><div><b>403</b> IP not allowed</div><div><b>404</b> Product / order not found</div><div><b>409</b> Out of stock</div><div><b>429</b> Rate limit exceeded</div></div></div>
+  </div>
+</div>
+<script>
+function adxBind(root, done){
+  root.addEventListener("click", function(e){
+    var b=e.target.closest(".cp"); if(!b||!root.contains(b)) return;
+    var w=b.closest(".cdw"), u=b.closest(".url"), t="";
+    if(w) t=w.querySelector("pre").innerText; else if(u) t=u.querySelector("span").innerText;
+    if(!t) return;
+    var ok=function(){ if(done) done("تم النسخ"); };
+    var fb=function(){ try{ var a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); ok(); }catch(x){} };
+    try{ navigator.clipboard.writeText(t).then(ok, fb); }catch(x){ fb(); }
+  });
+}
+adxBind(document.querySelector(".adx"));
+</script>
+</body>
+</html>
