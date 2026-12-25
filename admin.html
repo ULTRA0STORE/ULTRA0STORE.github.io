@@ -86,7 +86,7 @@ const orderTail = o => {
 const pathOf = id => { const c = catsCache.find(x=>x.id==id); return c ? (c.parent_id ? pathOf(c.parent_id)+" > " : "")+c.name : ""; };
 const catOpts = root => (root?'<option value="">قسم رئيسي (بدون أب)</option>':'<option value="">اختر القسم</option>')+catsCache.map(c=>'<option value="'+c.id+'">'+esc(pathOf(c.id))+'</option>').join("");
 
-const PM={stats:"stats",rep:"stats",orders:"orders",cmp:"orders",deps:"deposits",pm:"deposits",vf:"deposits",sum:"deposits",users:"users",ban:"users",cats:"catalog",products:"catalog",ann:"catalog",stk:"catalog",bak:"system",inp:"catalog",pdesc:"catalog",vip:"pricing",gift:"pricing",rates:"pricing",support:"support",bc:"support",welcome:"content",home:"content",cfg:"system",bot:"system",api:"system",sup:"system",ui:"system",tools:"system",health:"health",issues:"health",adm:"admins"};
+const PM={tree:"catalog",stats:"stats",rep:"stats",orders:"orders",cmp:"orders",deps:"deposits",pm:"deposits",vf:"deposits",sum:"deposits",users:"users",ban:"users",kyc:"users",cats:"catalog",products:"catalog",ann:"catalog",stk:"catalog",bak:"system",inp:"catalog",pdesc:"catalog",vip:"pricing",gift:"pricing",rates:"pricing",support:"support",bc:"support",welcome:"content",home:"content",cfg:"system",bot:"system",api:"system",sup:"system",ui:"system",tools:"system",health:"health",issues:"health",adm:"admins"};
 window.__perms="all";
 const can=k=>{ const p=window.__perms; return p==="all" || !Array.isArray(p) || p.includes(PM[k]); };
 function show(w){ $("login").style.display = w==="login"?"block":"none"; $("app").style.display = w==="app"?"block":"none"; }
@@ -455,7 +455,7 @@ const _r = render;
 render = async function(){
   if(tabName!=="inp") return _r();
   const v = $("view"); v.innerHTML = '<div class="muted">جاري التحميل...</div>';
-  const [c,s] = await Promise.all([sb.from("categories").select("id,parent_id,name").order("sort").order("id"), sb.from("settings").select("value").eq("key","input_types").maybeSingle()]);
+  const [c,s] = await Promise.all([sb.from("categories").select("id,parent_id,name").neq("deleted",true).order("sort").order("id"), sb.from("settings").select("value").eq("key","input_types").maybeSingle()]);
   if(c.error) return fail(c.error); catsCache = c.data; let M = {}; try{ M = JSON.parse(s.data.value)||{}; }catch(e){}
   const O = [["","تلقائي"],["id","رقم اللاعب (ID)"],["link","رابط"],["phone","رقم هاتف"],["acc","إيميل + كلمة سر (شحن حساب)"],["linkmail","رابط شراء + إيميل"],["none","بدون إدخال"]];
   v.innerHTML = '<div class="muted" style="margin-bottom:8px">حدّد شو بيُطلب من الزبون عند الشراء. الاختيار بينطبق على الأقسام اللي تحته كمان. «تلقائي» = النظام بيخمّن.</div><input id="ifl" placeholder="بحث عن قسم..."><div id="il"></div>';
@@ -534,7 +534,7 @@ async function bakView(){
 }
 async function stkView(){
   const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
-  const [ct,pr,sm,cf]=await Promise.all([pgAll(()=>sb.from("categories").select("id,parent_id,name").order("sort").order("id")), pgAll(()=>sb.from("products").select("id,name,game,category_id,price").order("name").order("id")), sb.rpc("admin_stock_summary"), sb.from("settings").select("value").eq("key","stock_games").maybeSingle()]);
+  const [ct,pr,sm,cf]=await Promise.all([pgAll(()=>sb.from("categories").select("id,parent_id,name").neq("deleted",true).order("sort").order("id")), pgAll(()=>sb.from("products").select("id,name,game,category_id,price").neq("deleted",true).order("name").order("id")), sb.rpc("admin_stock_summary"), sb.from("settings").select("value").eq("key","stock_games").maybeSingle()]);
   if(ct.error) return fail(ct.error); if(pr.error) return fail(pr.error); if(sm.error) return fail(sm.error);
   const C=ct.data||[], P=pr.data||[], byId=new Map(C.map(c=>[c.id,c]));
   const kids=id=>C.filter(c=>c.parent_id===id);
@@ -917,8 +917,8 @@ const G=[
  ["نظرة عامة",[["stats","الإحصائيات","chart"],["rep","التقارير","report","التقارير"],["health","فحص النظام","activity"],["issues","مركز المشاكل","alert"]]],
  ["المبيعات",[["orders","الطلبات","bag","الطلبات"],["cmp","الشكاوى","alert","الشكاوى"]]],
  ["المحفظة",[["deps","طلبات الإيداع","wallet","الإيداعات"],["pm","طرق الإيداع","card","طرق الدفع"],["vf","توثيق الطرق","shield","توثيق الطرق"],["sum","الرصيد والأرباح","coins","الملخص"]]],
- ["المستخدمون",[["users","المستخدمون","users","المستخدمون"],["ban","الحظر","ban","الحظر"]]],
- ["الكتالوج",[["cats","الأقسام","grid","الأقسام"],["products","المنتجات","box","المنتجات"],["stk","مخزون الأكواد","box","مخزون الأكواد"],["ann","الشريط والإعلان","mega","الإعلان"],["inp","نوع الإدخال","input","نوع الإدخال"],["pdesc","أوصاف المنتجات","report","أوصاف المنتجات"]]],
+ ["المستخدمون",[["users","المستخدمون","users","المستخدمون"],["ban","الحظر","ban","الحظر"],["kyc","توثيق الهوية","shield","توثيق الهوية"]]],
+ ["الكتالوج",[["tree","الأقسام والمنتجات","grid","الأقسام والمنتجات"],["stk","مخزون الأكواد","box","مخزون الأكواد"],["ann","الشريط والإعلان","mega","الإعلان"],["inp","نوع الإدخال","input","نوع الإدخال"],["pdesc","أوصاف المنتجات","report","أوصاف المنتجات"]]],
  ["التسعير",[["vip","مستويات الخصم","trend","VIP"],["gift","أكواد الهدايا","gift","أكواد الهدايا"],["rates","العملات","coins","العملات"]]],
  ["الدعم",[["support","الدعم المباشر","chat","الدعم المباشر"],["bc","الإشعارات","bell","إشعار جماعي"]]],
  ["المحتوى",[["welcome","رسالة الترحيب","spark","إشعار جماعي"],["home","الصفحة الرئيسية","grid","الرئيسية"]]],
@@ -1042,7 +1042,7 @@ const HELP='<div class="muted" style="line-height:1.9">لتلوين أي كلم�
 const prev=t=>String(t||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/\[([#a-zA-Z0-9]+)\]([\s\S]*?)\[\/\]/g,(m,c,x)=>'<span style="color:'+({red:"#e3253d",green:"#22c55e",yellow:"#facc15",gold:"#f5b301",blue:"#3b82f6",white:"#fff",gray:"#9ca3af",orange:"#f97316",pink:"#ec4899",purple:"#a855f7"}[c.toLowerCase()]||c)+'">'+x+'</span>');
 async function view(){
   const v=$("view"); v.innerHTML='<div class="muted">جاري التحميل...</div>';
-  const [c,p,s]=await Promise.all([sb.from("categories").select("id,parent_id,name").order("sort").order("id"), sb.from("products").select("id,name,category_id").order("sort").limit(3000), sb.from("settings").select("value").eq("key","pdesc").maybeSingle()]);
+  const [c,p,s]=await Promise.all([sb.from("categories").select("id,parent_id,name").neq("deleted",true).order("sort").order("id"), sb.from("products").select("id,name,category_id").neq("deleted",true).order("sort").limit(3000), sb.from("settings").select("value").eq("key","pdesc").maybeSingle()]);
   if(c.error) return fail(c.error); let D={}; try{ D=JSON.parse(s.data.value)||{}; }catch(e){}
   const cats=c.data||[], prods=p.data||[]; const path=id=>{ const a=[]; let x=cats.find(y=>y.id===id); while(x){ a.unshift(x.name); x=cats.find(y=>y.id===x.parent_id); } return a.join(" › "); };
   v.innerHTML='<div class="card"><b>وصف المنتج يلي بيظهر للزبون</b>'+HELP+'<input id="pdq" placeholder="ابحث عن منتج أو قسم..."><div id="pdl"></div></div>';
@@ -1133,5 +1133,90 @@ nb.onclick=()=>{ try{ tabName="kyc"; }catch(e){} document.querySelectorAll(".tab
 })();
 </script>
 
+<style id="u0treecss">
+.tv-s{width:100%;margin:0 0 10px}.tv-h{font-weight:800;margin:14px 2px 8px}
+.tv-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.tv-t{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
+.tv-t img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+.tv-t div{flex:1;min-width:0}.tv-t b{display:block;font-size:15px}.tv-t small{color:var(--muted);font-size:12px}
+.tv-c.off .tv-t{opacity:.45}
+.tv-a{display:flex;gap:6px;margin-top:8px}.tv-a button{flex:1;margin:0;padding:8px;font-size:13px}
+.tv-b{display:flex;align-items:center;gap:8px;margin-bottom:10px}.tv-b button{width:auto;margin:0;padding:8px 14px}
+</style>
+<script id="u0tree">
+/* الأقسام والمنتجات: تصفّح متداخل + بحث + إخفاء وحذف نهائي */
+(function(){
+const TILES=["الألعاب","التطبيقات","الأرصدة والعملات","حسابات جاهزة","السوشيال ميديا","البطاقات","اشتراكات الشاشة","توثيق الحسابات","أدوات السوفتوير","قسم البروكسي","الأرقام","برامج التصميم","الذكاء الاصطناعي","مزودات ADSL","خدمات الفواتير"];
+const ALIAS={"الألعاب":["العاب"],"التطبيقات":["تطبيقات"],"الأرصدة والعملات":["ارصده","عملات"],"حسابات جاهزة":["حسابات جاهز"],"السوشيال ميديا":["سوشل","سوشيال"],"البطاقات":["بطاقات"],"اشتراكات الشاشة":["اشتراكات"],"توثيق الحسابات":["توثيق"],"أدوات السوفتوير":["سوفتوير","ادوات"],"قسم البروكسي":["بروكسي"],"الأرقام":["ارقام"],"برامج التصميم":["برامج"],"الذكاء الاصطناعي":["ذكاء"],"مزودات ADSL":["adsl"],"خدمات الفواتير":["فواتير"]};
+const norm=t=>(t||"").toLowerCase().replace(/[\u0640\u064B-\u065F]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
+let C=[],P=[],OFF=[],cur=null,q="";
+const all=async t=>{ const r=await pgAll(()=>sb.from(t).select("*").order("sort").order("id")); if(r.error) throw r.error; return r.data; };
+async function load(){
+  const [c,p,o]=await Promise.all([all("categories"),all("products"),sb.rpc("u0_home_off")]);
+  if(o.error || (c[0] && !("deleted" in c[0]))) throw new Error("شغّل ملف categories.sql بـ Supabase أول");
+  C=c.filter(x=>!x.deleted); P=p.filter(x=>!x.deleted); OFF=o.data||[]; catsCache=C;
+}
+const view=()=>document.getElementById("view");
+async function treeView(){
+  view().innerHTML='<div class="muted">جاري التحميل...</div>';
+  try{ await load(); }catch(e){ view().innerHTML='<div class="card">'+esc(e.message||e)+'</div>'; return; }
+  if(tabName!=="tree") return;
+  if(cur && !C.some(x=>x.id===cur)) cur=null;
+  view().innerHTML='<input class="tv-s" id="tvq" type="search" placeholder="ابحث عن قسم أو منتج..." value="'+esc(q)+'"><div id="tvl"></div>';
+  document.getElementById("tvq").oninput=e=>{ q=e.target.value; draw(); };
+  draw();
+}
+const path=id=>{ const c=C.find(x=>x.id===id); return c ? (c.parent_id&&path(c.parent_id)?path(c.parent_id)+" › ":"")+c.name : ""; };
+const off=x=>x.active===false;
+const btns=(k,x)=>'<div class="tv-a"><button class="gray" data-act="'+(off(x)?"show":"hide")+'" data-k="'+k+'" data-id="'+x.id+'">'+(off(x)?"إظهار":"إخفاء")+'</button><button class="gray" data-act="img" data-k="'+k+'" data-id="'+x.id+'"'+(k==="c"?"":" hidden")+'>صورة</button><button class="gray" data-act="delete" data-k="'+k+'" data-id="'+x.id+'">حذف نهائي</button></div>';
+const catCard=(c,sub)=>'<div class="tv-c'+(off(c)?" off":"")+'"><div class="tv-t" data-open="'+c.id+'">'+(/^https?:/.test(c.image||"")?'<img src="'+esc(c.image)+'" alt="">':'')+'<div><b>'+esc(c.name)+'</b><small>'+(sub?esc(path(c.parent_id))+" • ":"")+C.filter(x=>x.parent_id===c.id).length+' قسم • '+P.filter(x=>x.category_id===c.id).length+' منتج'+(off(c)?" • مخفي":"")+'</small></div><span>‹</span></div>'+btns("c",c)+'</div>';
+const prodCard=(p,sub)=>'<div class="tv-c'+(off(p)?" off":"")+'"><div class="tv-t" style="cursor:default"><div><b>'+esc(p.name)+'</b><small>'+(sub?esc(path(p.category_id))+" • ":"")+Number(p.price).toFixed(2)+' $'+(off(p)?" • مخفي":"")+(p.avail===false?" • غير متوفر":"")+'</small></div></div>'+btns("p",p)+'</div>';
+const sec=(t,h)=>h?'<div class="tv-h">'+t+'</div>'+h:"";
+function draw(){
+  const l=document.getElementById("tvl"); if(!l) return; const s=norm(q); let h="";
+  if(s){
+    const cs=C.filter(x=>norm(x.name).includes(s)), ps=P.filter(x=>norm(x.name).includes(s));
+    h=sec("الأقسام ("+cs.length+")",cs.slice(0,60).map(c=>catCard(c,true)).join(""))+sec("المنتجات ("+ps.length+")",ps.slice(0,80).map(p=>prodCard(p,true)).join(""))||'<div class="muted">ما في نتائج</div>';
+  } else if(cur){
+    const c=C.find(x=>x.id===cur);
+    h='<div class="tv-b"><button class="gray" id="tvb">رجوع</button><b>'+esc(path(cur))+'</b></div>'+
+      sec("الأقسام الفرعية",C.filter(x=>x.parent_id===cur).map(x=>catCard(x)).join(""))+
+      sec("المنتجات",P.filter(x=>x.category_id===cur).map(x=>prodCard(x)).join(""))+
+      '<div class="tv-a"><button id="tvac">إضافة قسم هون</button><button id="tvap">إضافة منتج هون</button></div>';
+  } else {
+    h=sec("أقسام الصفحة الرئيسية",TILES.map((n,i)=>'<div class="tv-c'+(OFF.includes(n)?" off":"")+'"><div class="tv-t" style="cursor:default"><div><b>'+esc(n)+'</b>'+(OFF.includes(n)?"<small>مخفي من الرئيسية</small>":"")+'</div><button class="gray" data-tile="'+i+'" style="width:auto;margin:0">'+(OFF.includes(n)?"إظهار":"إخفاء")+'</button></div></div>').join(""))+
+      sec("أقسام ميار (المزوّد)",C.filter(x=>!x.parent_id&&x.supplier_id).map(x=>catCard(x)).join(""))+
+      sec("الباقي",C.filter(x=>!x.parent_id&&!x.supplier_id).map(x=>catCard(x)).join(""))+
+      '<div class="tv-a"><button id="tvac">إضافة قسم رئيسي</button></div>';
+  }
+  l.innerHTML=h; wire(l);
+}
+async function setTile(n,hide){
+  const next=OFF.filter(x=>x!==n); if(hide) next.push(n);
+  const r=await sb.rpc("u0_set_home_off",{p:next}); if(r.error) return fail(r.error); OFF=next;
+}
+function wire(l){
+  const on=(sel,f)=>l.querySelectorAll(sel).forEach(e=>e.onclick=()=>f(e));
+  on("[data-open]",e=>{ cur=+e.dataset.open; q=""; document.getElementById("tvq").value=""; draw(); scrollTo(0,0); });
+  on("#tvb",()=>{ const c=C.find(x=>x.id===cur); cur=c&&c.parent_id||null; draw(); });
+  on("[data-tile]",async e=>{ const n=TILES[+e.dataset.tile]; await setTile(n,!OFF.includes(n)); draw(); });
+  on("[data-act]",async e=>{
+    const k=e.dataset.k, id=+e.dataset.id, a=e.dataset.act, x=(k==="c"?C:P).find(v=>v.id===id); if(!x) return;
+    if(a==="img"){ const u=prompt("الصق رابط الصورة أو اسم الملف (فاضي = الصورة الافتراضية)"); if(u===null) return;
+      const r=await sb.from("categories").update({image:u.trim()||null}).eq("id",id); if(r.error) return fail(r.error); return treeView(); }
+    if(a==="delete" && !confirm('حذف "'+x.name+'" نهائياً'+(k==="c"?" مع كل يلي جواته":"")+'؟ ما بيرجع.')) return;
+    e.disabled=true;
+    const r=await sb.rpc("u0_admin_item",{p_kind:k,p_id:id,p_action:a}); if(r.error){ e.disabled=false; return fail(r.error); }
+    if(k==="c" && !x.parent_id){ const n=TILES.find(t=>(ALIAS[t]||[]).some(w=>norm(x.name).includes(w))); if(n) await setTile(n,a!=="show"); }
+    const y=scrollY; await treeView(); scrollTo(0,y);
+  });
+  on("#tvac",async()=>{ const n=(prompt("اسم القسم")||"").trim(); if(!n) return; const r=await sb.from("categories").insert({parent_id:cur,name:n}); if(r.error) return fail(r.error); treeView(); });
+  on("#tvap",async()=>{ const n=(prompt("اسم المنتج")||"").trim(); if(!n) return; const pr=parseFloat(prompt("السعر بالدولار")); if(!isFinite(pr)||pr<0) return alert("سعر غير صحيح");
+    const r=await sb.from("products").insert({category_id:cur,game:C.find(x=>x.id===cur).name,name:n,price:pr}); if(r.error) return fail(r.error); treeView(); });
+}
+const prev=render; render=async function(){ if(tabName==="tree") return treeView(); return prev.apply(this,arguments); };
+if(tabName==="cats"||tabName==="products") tabName="tree";
+})();
+</script>
 </body>
 </html>
