@@ -997,7 +997,7 @@ async function openContact(cat){
   { const sf = await freeIds(); data.forEach(x=>{ if(sf.has(x.id)) x.avail = true; }); }
   data = data.filter(x=>x.avail!==false).concat(data.filter(x=>x.avail===false));
   const img = prodImg(cat.id);
-  $("prods").innerHTML = '<div class="pgrid">'+data.map(p=>'<button class="pcard'+(p.avail===false?' out':'')+'" data-p="'+p.id+'"><div class="pimg">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'')+'</div><div class="pn">'+esc(p.name)+'</div><div class="pp">'+(p.avail===false?'غير متوفر':pshow(p.price)+(p.qty_max>p.qty_min?' للوحدة':''))+'</div></button>').join("")+'</div><div id="buybox"></div>';
+  $("prods").innerHTML = '<div class="pgrid">'+data.map(p=>'<button class="pcard'+(p.avail===false?' out':'')+'" data-p="'+p.id+'"><div class="pimg">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'')+'</div><div class="pn">'+esc(p.name)+'</div><div class="pp">'+(p.avail===false?'غير متوفر':pshow(p.price))+'</div></button>').join("")+'</div><div id="buybox"></div>';
   try{ window.__decorate && window.__decorate(); }catch(e){}
   $("prods").querySelectorAll(".pcard:not(.out)").forEach(c=>c.onclick=()=>{
     const p = data.find(x=>x.id==c.dataset.p), qopts = Array.isArray(p.qty_options) && p.qty_options.length ? p.qty_options.map(Number).filter(n=>isFinite(n)) : null, qdec = !Number.isInteger(Number(p.qty_min)) || !Number.isInteger(Number(p.qty_max)), ranged = !!qopts || Number(p.qty_max)>Number(p.qty_min);
@@ -3239,7 +3239,7 @@ header .login{order:3}.bal{order:3}
 <div id="upd"><div class="uc"><div class="ur"></div><b>جاري تحديث المتجر</b><div class="uv" id="updV"></div><div class="us" id="updS"></div><div class="ub"><i id="updB"></i></div></div></div>
 <script>
 /* ===== رقم الإصدار: غيّره مع كل رفع جديد ===== */
-const APP_VER = "6.3";
+const APP_VER = "6.4";
 (function(){
 const S=(p,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const IX={x:'<path d="M6 6l12 12M18 6L6 18"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bad:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',warn:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'};
@@ -4635,6 +4635,22 @@ let tm=0; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(paint,40); 
 <style id="u0noblur">/* التغبيش كان يعمل تشويش على بعض الموبايلات */
 *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #menu,.menu{will-change:auto!important;filter:none!important}
+</style>
+<style id="u0buy2">
+.pold{display:none!important}
+#overlay.pview #prods .pcard .pn{font-size:12.5px!important;font-weight:700!important;line-height:1.45}
+#overlay.pview #prods .pcard .pp{font-size:12px!important;white-space:nowrap}
+#buybox .buybox{zoom:.86;width:min(100%,480px)!important;gap:9px!important;padding:0 14px 12px!important}
+#buybox .bmh{padding:10px 0 8px}
+#buybox .bmcard{padding:9px!important}
+#buybox .bmp{width:52px;height:52px;border-radius:13px}
+#buybox .pdesc,#buybox .u0d{font-size:12px!important;line-height:1.7!important;padding:8px 10px!important;margin:0!important;white-space:normal!important;max-height:72px;overflow-y:auto}
+#buybox .pdesc *,#buybox .u0d *{display:inline!important;font-size:12px!important;margin:0!important;padding:0!important}
+#buybox .pdesc br,#buybox .u0d br{display:none!important}
+#buybox .field input,#buybox .field select{min-height:40px!important;padding-block:6px!important}
+#buybox .field~button:not(#goBuy):not(#addCart):not(.bmcancel),#buybox .field button{padding:5px 12px!important;font-size:12px!important;min-height:0!important}
+#buybox .tot .tr{padding:9px 12px!important}
+#buybox #goBuy,#buybox #addCart,#buybox .bmcancel{padding:10px!important;font-size:14px!important}
 </style>
 </body>
 </html>
