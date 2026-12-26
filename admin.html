@@ -1146,15 +1146,13 @@ nb.onclick=()=>{ try{ tabName="kyc"; }catch(e){} document.querySelectorAll(".tab
 <script id="u0tree">
 /* الأقسام والمنتجات: تصفّح متداخل + بحث + إخفاء وحذف نهائي */
 (function(){
-const TILES=["الألعاب","التطبيقات","الأرصدة والعملات","حسابات جاهزة","السوشيال ميديا","البطاقات","اشتراكات الشاشة","توثيق الحسابات","أدوات السوفتوير","قسم البروكسي","الأرقام","برامج التصميم","الذكاء الاصطناعي","مزودات ADSL","خدمات الفواتير"];
-const ALIAS={"الألعاب":["العاب"],"التطبيقات":["تطبيقات"],"الأرصدة والعملات":["ارصده","عملات"],"حسابات جاهزة":["حسابات جاهز"],"السوشيال ميديا":["سوشل","سوشيال"],"البطاقات":["بطاقات"],"اشتراكات الشاشة":["اشتراكات"],"توثيق الحسابات":["توثيق"],"أدوات السوفتوير":["سوفتوير","ادوات"],"قسم البروكسي":["بروكسي"],"الأرقام":["ارقام"],"برامج التصميم":["برامج"],"الذكاء الاصطناعي":["ذكاء"],"مزودات ADSL":["adsl"],"خدمات الفواتير":["فواتير"]};
 const norm=t=>(t||"").toLowerCase().replace(/[\u0640\u064B-\u065F]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
-let C=[],P=[],OFF=[],cur=null,q="";
+let C=[],P=[],cur=null,q="";
 const all=async t=>{ let out=[]; for(let f=0;;f+=1000){ const r=await sb.from(t).select("*").order("sort").order("id").range(f,f+999); if(r.error) throw r.error; out=out.concat(r.data); if(r.data.length<1000) return out; } };
 async function load(){
-  const [c,p,o]=await Promise.all([all("categories"),all("products"),sb.rpc("u0_home_off")]);
-  if(o.error || (c[0] && !("deleted" in c[0]))) throw new Error("شغّل ملف categories.sql بـ Supabase أول");
-  C=c.filter(x=>!x.deleted); P=p.filter(x=>!x.deleted); OFF=o.data||[]; catsCache=C;
+  const [c,p]=await Promise.all([all("categories"),all("products")]);
+  if(c[0] && !("deleted" in c[0])) throw new Error("شغّل ملف categories.sql بـ Supabase أول");
+  C=c.filter(x=>!x.deleted); P=p.filter(x=>!x.deleted); catsCache=C;
 }
 const view=()=>document.getElementById("view");
 async function treeView(){
@@ -1184,22 +1182,15 @@ function draw(){
       sec("المنتجات",P.filter(x=>x.category_id===cur).map(x=>prodCard(x)).join(""))+
       '<div class="tv-a"><button id="tvac">إضافة قسم هون</button><button id="tvap">إضافة منتج هون</button></div>';
   } else {
-    h=sec("أقسام الصفحة الرئيسية",TILES.map((n,i)=>'<div class="tv-c'+(OFF.includes(n)?" off":"")+'"><div class="tv-t" style="cursor:default"><div><b>'+esc(n)+'</b>'+(OFF.includes(n)?"<small>مخفي من الرئيسية</small>":"")+'</div><button class="gray" data-tile="'+i+'" style="width:auto;margin:0">'+(OFF.includes(n)?"إظهار":"إخفاء")+'</button></div></div>').join(""))+
-      sec("أقسام ميار (المزوّد)",C.filter(x=>!x.parent_id&&x.supplier_id).map(x=>catCard(x)).join(""))+
-      sec("الباقي",C.filter(x=>!x.parent_id&&!x.supplier_id).map(x=>catCard(x)).join(""))+
-      '<div class="tv-a"><button id="tvac">إضافة قسم رئيسي</button></div>';
+    h=sec("أقسام ميار (المزوّد)",C.filter(x=>!x.parent_id&&x.supplier_id).map(x=>catCard(x)).join(""))+
+      sec("أقسام قديمة مضافة يدوي (ما بتظهر بالموقع)",C.filter(x=>!x.parent_id&&!x.supplier_id).map(x=>catCard(x)).join(""));
   }
   l.innerHTML=h; wire(l);
-}
-async function setTile(n,hide){
-  const next=OFF.filter(x=>x!==n); if(hide) next.push(n);
-  const r=await sb.rpc("u0_set_home_off",{p:next}); if(r.error) return fail(r.error); OFF=next;
 }
 function wire(l){
   const on=(sel,f)=>l.querySelectorAll(sel).forEach(e=>e.onclick=()=>f(e));
   on("[data-open]",e=>{ cur=+e.dataset.open; q=""; document.getElementById("tvq").value=""; draw(); scrollTo(0,0); });
   on("#tvb",()=>{ const c=C.find(x=>x.id===cur); cur=c&&c.parent_id||null; draw(); });
-  on("[data-tile]",async e=>{ const n=TILES[+e.dataset.tile]; await setTile(n,!OFF.includes(n)); draw(); });
   on("[data-act]",async e=>{
     const k=e.dataset.k, id=+e.dataset.id, a=e.dataset.act, x=(k==="c"?C:P).find(v=>v.id===id); if(!x) return;
     if(a==="img"){ const u=prompt("الصق رابط الصورة أو اسم الملف (فاضي = الصورة الافتراضية)"); if(u===null) return;
@@ -1207,7 +1198,6 @@ function wire(l){
     if(a==="delete" && !confirm('حذف "'+x.name+'" نهائياً'+(k==="c"?" مع كل يلي جواته":"")+'؟ ما بيرجع.')) return;
     e.disabled=true;
     const r=await sb.rpc("u0_admin_item",{p_kind:k,p_id:id,p_action:a}); if(r.error){ e.disabled=false; return fail(r.error); }
-    if(k==="c" && !x.parent_id){ const n=TILES.find(t=>(ALIAS[t]||[]).some(w=>norm(x.name).includes(w))); if(n) await setTile(n,a!=="show"); }
     const y=scrollY; await treeView(); scrollTo(0,y);
   });
   on("#tvac",async()=>{ const n=(prompt("اسم القسم")||"").trim(); if(!n) return; const r=await sb.from("categories").insert({parent_id:cur,name:n}); if(r.error) return fail(r.error); treeView(); });
