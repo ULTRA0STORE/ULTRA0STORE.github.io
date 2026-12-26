@@ -1150,7 +1150,7 @@ const TILES=["الألعاب","التطبيقات","الأرصدة والعمل�
 const ALIAS={"الألعاب":["العاب"],"التطبيقات":["تطبيقات"],"الأرصدة والعملات":["ارصده","عملات"],"حسابات جاهزة":["حسابات جاهز"],"السوشيال ميديا":["سوشل","سوشيال"],"البطاقات":["بطاقات"],"اشتراكات الشاشة":["اشتراكات"],"توثيق الحسابات":["توثيق"],"أدوات السوفتوير":["سوفتوير","ادوات"],"قسم البروكسي":["بروكسي"],"الأرقام":["ارقام"],"برامج التصميم":["برامج"],"الذكاء الاصطناعي":["ذكاء"],"مزودات ADSL":["adsl"],"خدمات الفواتير":["فواتير"]};
 const norm=t=>(t||"").toLowerCase().replace(/[\u0640\u064B-\u065F]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
 let C=[],P=[],OFF=[],cur=null,q="";
-const all=async t=>{ const r=await pgAll(()=>sb.from(t).select("*").order("sort").order("id")); if(r.error) throw r.error; return r.data; };
+const all=async t=>{ let out=[]; for(let f=0;;f+=1000){ const r=await sb.from(t).select("*").order("sort").order("id").range(f,f+999); if(r.error) throw r.error; out=out.concat(r.data); if(r.data.length<1000) return out; } };
 async function load(){
   const [c,p,o]=await Promise.all([all("categories"),all("products"),sb.rpc("u0_home_off")]);
   if(o.error || (c[0] && !("deleted" in c[0]))) throw new Error("شغّل ملف categories.sql بـ Supabase أول");
