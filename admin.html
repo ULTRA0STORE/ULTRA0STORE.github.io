@@ -159,11 +159,11 @@ async function render(){
     };
   }
   if(tabName==="vip"){
-    const {data,error} = await sb.from("vip_levels").select("id,name,percent,min_spent").order("percent");
+    const {data,error} = await sb.from("vip_levels").select("*").order("percent");
     if(error) return fail(error);
     levelsCache = data;
     v.innerHTML = '<div class="card"><b>إضافة مستوى VIP</b><input id="vn" placeholder="اسم المستوى (مثلا VIP1)"><input id="vp" type="number" step="0.1" min="0" max="100" placeholder="نسبة الخصم % (مثلا 1 أو 2)"><button id="vadd" style="width:100%">حفظ</button></div>'+
-      (data.map(l=>'<div class="card row"><div><span class="vip">'+esc(l.name)+'</span> <b>'+Number(l.percent)+'%</b></div><div><small class="muted">من $'+Number(l.min_spent||0)+'</small> <button class="gray" data-vm="'+l.id+'">حد الإنفاق</button> <button class="gray" data-ve="'+l.id+'">تعديل النسبة</button> <button class="gray" data-vd="'+l.id+'">حذف</button></div></div>').join("") || '<div class="muted">لا يوجد مستويات</div>')+
+      (data.map(l=>'<div class="card row"><div><span class="vip">'+esc(l.name)+'</span> <b>'+Number(l.percent)+'%</b></div><div><small class="muted">من $'+Number(l.min_spent||0)+'</small> <button class="gray" data-vm="'+l.id+'">حد الإنفاق</button> <button class="gray" data-ve="'+l.id+'">تعديل النسبة</button> <button class="gray" data-vd="'+l.id+'">حذف</button> <button class="gray" data-vh="'+l.id+'">'+(l.hidden?"إظهار للزبائن":"إخفاء (يدوي فقط)")+'</button></div></div>').join("") || '<div class="muted">لا يوجد مستويات</div>')+
       '<div class="muted">النسبة بتنطبق تلقائياً على كل مشتريات الزبون. لتفعيل VIP لزبون روح لتبويب المستخدمون.</div>';
     $("vadd").onclick = async ()=>{
       const n = $("vn").value.trim(), p = parseFloat($("vp").value);
@@ -181,6 +181,10 @@ async function render(){
       const l = levelsCache.find(x=>x.id==b.dataset.vm), t = prompt("حد الإنفاق (بالدولار) للوصول لـ "+l.name+" — 0 بدون حد", l.min_spent||0); if(t===null) return;
       const n = parseFloat(t); if(!isFinite(n) || n<0) return alert("رقم غير صالح");
       const {error} = await sb.rpc("admin_set_vip_min",{p_id:l.id, p_min:n}); if(error) return fail(error); render();
+    });
+    v.querySelectorAll("[data-vh]").forEach(b=>b.onclick=async()=>{
+      const l = levelsCache.find(x=>x.id==b.dataset.vh);
+      const {error} = await sb.rpc("u0_vip_hide",{p_id:String(l.id), p_hide:!l.hidden}); if(error) return fail(error); render();
     });
     v.querySelectorAll("[data-vd]").forEach(b=>b.onclick=async()=>{
       if(!confirm("حذف المستوى؟ الزبائن اللي عليه بيرجعوا عاديين.")) return;
@@ -408,10 +412,15 @@ const tt=d=>{ try{ return new Date(d).toLocaleString("ar",{hour:"2-digit",minute
 const urls={}; async function url(p){ if(urls[p]) return urls[p]; const r=await sb.storage.from("support").createSignedUrl(p,3600); return urls[p]=(r.data&&r.data.signedUrl)||""; }
 async function list(){
   openU=null; const v=$("view");
-  if(!v.querySelector("#spL")) v.innerHTML='<div class="card"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="spOn" style="width:auto"> <b>إظهار نقطة «متصل الآن» خضراء للزبائن</b></label><div class="muted">فعّلها لما تكون موجود وبتجاوب بسرعة.</div></div><div id="spL"><div class="muted">جاري التحميل...</div></div>';
+  if(!v.querySelector("#spL")) v.innerHTML='<div class="card"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="spOn" style="width:auto"> <b>إظهار نقطة «متصل الآن» خضراء للزبائن</b></label><div class="muted">فعّلها لما تكون موجود وبتجاوب بسرعة.</div></div><div class="card"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aiOn" style="width:auto"> <b>المساعد الذكي يرد على الزبائن</b></label><textarea id="aiInfo" rows="4" maxlength="3000" placeholder="معلومات للمساعد: أوقات الدوام، مدة التنفيذ، سياسة الإرجاع... (لا تكتب أسرار)"></textarea><button id="aiSave" style="width:100%">حفظ معلومات المساعد</button></div><div id="spL"><div class="muted">جاري التحميل...</div></div>';
   const on=await sb.from("settings").select("value").eq("key","support_online").maybeSingle();
   const cb=$("spOn"); cb.checked=!!(on.data&&String(on.data.value)==="1");
   cb.onchange=async()=>{ const r=await sb.from("settings").upsert({key:"support_online",value:cb.checked?"1":"0"}); if(r.error){ cb.checked=!cb.checked; fail(r.error); } };
+  const ai=await sb.from("settings").select("key,value").in("key",["ai_on","ai_info"]);
+  const ag=k=>String(((ai.data||[]).find(x=>x.key===k)||{}).value||""), ac=$("aiOn"), at=$("aiInfo");
+  if(ac && !ac.onchange){ ac.checked=ag("ai_on")==="1"; at.value=ag("ai_info");
+    ac.onchange=async()=>{ const r=await sb.from("settings").upsert({key:"ai_on",value:ac.checked?"1":"0"}); if(r.error){ ac.checked=!ac.checked; fail(r.error); } };
+    $("aiSave").onclick=async()=>{ const r=await sb.from("settings").upsert({key:"ai_info",value:at.value.trim()}); if(r.error) return fail(r.error); alert("تم الحفظ"); }; }
   const r=await sb.rpc("admin_support_threads"); if(tabName!=="support"||openU) return;
   if(r.error) return $("spL").innerHTML='<div class="card">'+esc(r.error.message)+'<div class="muted">تأكد أنك شغّلت ملف support.sql</div></div>';
   const L=r.data||[];
@@ -421,23 +430,36 @@ async function list(){
 }
 async function thread(uid,email){
   openU=uid; clearInterval(tm); const v=$("view");
-  v.innerHTML='<div class="card"><button id="spBk" class="gray">‹ رجوع للمحادثات</button> <b dir="ltr">'+esc(email||uid)+'</b></div><div id="spM" style="display:flex;flex-direction:column;gap:8px;padding:6px 0"></div><div class="card"><textarea id="spT" rows="2" maxlength="2000" placeholder="اكتب الرد..."></textarea><div style="display:flex;gap:8px"><button id="spA" class="gray" style="flex:1">صورة</button><button id="spS" style="flex:3">إرسال</button></div><input type="file" id="spF" accept="image/*" hidden></div>';
-  $("spBk").onclick=()=>{ clearInterval(tm); list(); };
+  v.innerHTML='<div class="card"><button id="spBk" class="gray">‹ رجوع للمحادثات</button> <b dir="ltr">'+esc(email||uid)+'</b></div><div id="spM" style="display:flex;flex-direction:column;gap:8px;padding:6px 0"></div><div class="card"><textarea id="spT" rows="2" maxlength="2000" placeholder="اكتب الرد..."></textarea><div style="display:flex;gap:8px"><button id="spA" class="gray" style="flex:1">صورة</button><button id="spV" class="gray" style="flex:1">فويس</button><button id="spS" style="flex:3">إرسال</button></div><input type="file" id="spF" accept="image/*" hidden></div>';
+  $("spBk").onclick=()=>{ if(rec){ const r=rec; rec=null; r.onstop=()=>r.stream.getTracks().forEach(t=>t.stop()); r.stop(); } clearInterval(tm); list(); };
   let n=-1;
   async function load(){
     const r=await sb.from("support_messages").select("id,sender,body,image_path,created_at").eq("user_id",uid).order("created_at",{ascending:true}).limit(300);
     if(openU!==uid||!r.data) return; if(r.data.length===n) return; n=r.data.length;
     const m=$("spM"); if(!m) return; const st=m.getBoundingClientRect().bottom<innerHeight+160;
-    m.innerHTML=r.data.map(x=>'<div style="align-self:'+(x.sender==="admin"?"flex-start":"flex-end")+';max-width:85%;background:'+(x.sender==="admin"?"var(--main)":"var(--card)")+';color:'+(x.sender==="admin"?"#fff":"var(--text)")+';border:1px solid var(--line);border-radius:14px;padding:8px 12px;white-space:pre-wrap;word-break:break-word">'+(/\/voice-/.test(x.image_path||"")?'<audio controls preload="none" data-a="'+esc(x.image_path)+'" style="max-width:220px;display:block"></audio>':x.image_path?'<img data-p="'+esc(x.image_path)+'" style="max-width:100%;max-height:240px;border-radius:10px;display:block;margin-bottom:4px">':'')+esc(x.body||"")+'<div class="muted" style="font-size:11px;color:inherit;opacity:.7">'+tt(x.created_at)+'</div></div>').join("");
-    m.querySelectorAll("audio[data-a]").forEach(x=>url(x.dataset.a).then(u=>{ x.src=u; }));
+    m.innerHTML=r.data.map(x=>'<div style="align-self:'+(x.sender==="admin"?"flex-start":"flex-end")+';max-width:85%;background:'+(x.sender==="admin"?"var(--main)":"var(--card)")+';color:'+(x.sender==="admin"?"#fff":"var(--text)")+';border:1px solid var(--line);border-radius:14px;padding:8px 12px;white-space:pre-wrap;word-break:break-word">'+(/\/voice-/.test(x.image_path||"")?'<span data-a="'+esc(x.image_path)+'"></span>':x.image_path?'<img data-p="'+esc(x.image_path)+'" style="max-width:100%;max-height:240px;border-radius:10px;display:block;margin-bottom:4px">':'')+(/\/voice-/.test(x.image_path||"")?"":esc(x.body||""))+'<div class="muted" style="font-size:11px;color:inherit;opacity:.7">'+tt(x.created_at)+'</div></div>').join("");
+    m.querySelectorAll("span[data-a]").forEach(x=>x.replaceWith(u0Voice(x.dataset.a,url)));
     m.querySelectorAll("img[data-p]").forEach(im=>url(im.dataset.p).then(u=>{ im.src=u; im.style.cursor="zoom-in"; im.onclick=()=>window.open(u,"_blank"); }));
     sb.rpc("support_mark_read",{p_user:uid});
     if(st||n<=1) scrollTo(0,document.body.scrollHeight);
   }
   await load(); tm=setInterval(()=>{ if(tabName==="support"&&openU===uid&&!document.hidden) load(); },4000);
-  async function send(img){ const t=$("spT").value.trim(); if(!t&&!img) return; $("spS").disabled=true;
+  let rec=null;
+  $("spV").onclick=async()=>{ const btn=$("spV");
+    if(rec){ rec.stop(); return; }
+    let st; try{ st=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ return alert("اسمح باستخدام المايك أولاً"); }
+    const parts=[], t0=Date.now(); rec=new MediaRecorder(st); btn.textContent="إرسال الفويس"; btn.style.background="#d3112b";
+    const stop=setTimeout(()=>{ if(rec) rec.stop(); },120000);
+    rec.ondataavailable=e=>parts.push(e.data);
+    rec.onstop=async()=>{ clearTimeout(stop); st.getTracks().forEach(t=>t.stop()); const type=(rec.mimeType||"audio/webm").split(";")[0]; rec=null; btn.textContent="فويس"; btn.style.background="";
+      const blob=new Blob(parts,{type}); if(blob.size<800||!btn.isConnected) return;
+      const path=uid+"/voice-"+Date.now()+"-d"+Math.max(1,Math.round((Date.now()-t0)/1000))+"-a.jpg";
+      const up=await sb.storage.from("support").upload(path,blob,{contentType:type}); if(up.error) return fail(up.error); send(path,"رسالة صوتية"); };
+    rec.start();
+  };
+  async function send(img,voice){ const t=voice||$("spT").value.trim(); if(!t&&!img) return; $("spS").disabled=true;
     const r=await sb.rpc("admin_support_reply",{p_user:uid,p_body:t||null,p_image:img||null}); $("spS").disabled=false;
-    if(r.error) return fail(r.error); $("spT").value=""; n=-1; load(); }
+    if(r.error) return fail(r.error); if(!voice) $("spT").value=""; n=-1; load(); }
   $("spS").onclick=()=>send();
   $("spA").onclick=()=>$("spF").click();
   $("spF").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
@@ -482,10 +504,10 @@ async function cfgView(){
   v.innerHTML='<div class="card"><b>اللون الأساسي</b><input id="c1" type="color" value="'+(hx.test(c.main)?c.main:"#b3001b")+'" style="height:44px;padding:2px">'+
    '<b>اللون الثاني (الفاتح)</b><input id="c2" type="color" value="'+(hx.test(c.main2)?c.main2:"#e01e37")+'" style="height:44px;padding:2px">'+
    fld("w1","واتساب الأساسي (أرقام فقط مع رمز الدولة)",c.wa_main,"963967340635",1)+fld("w2","رقم التواصل الثاني",c.wa_second,"963936656311",1)+
-   fld("wc","رابط قناة واتساب",c.wa_channel,"https://...",1)+fld("tg","رابط تيليجرام",c.tg_channel,"https://t.me/...",1)+fld("ig","رابط انستغرام",c.ig,"https://...",1)+fld("ts","حساب تيليجرام الدعم (رابط أو @اسم)",c.tg_support,"@support",1)+fld("dn","اسم المبرمج (يظهر بالموقع)",c.dev_name,"")+fld("dt","حساب تيليجرام المبرمج (رابط أو @اسم)",c.dev_tg,"@name",1)+
+   fld("wc","رابط قناة واتساب",c.wa_channel,"https://...",1)+fld("tg","رابط تيليجرام",c.tg_channel,"https://t.me/...",1)+fld("ig","رابط انستغرام",c.ig,"https://...",1)+fld("ts","حساب تيليجرام الدعم (رابط أو @اسم)",c.tg_support,"@support",1)+fld("dn","اسم المبرمج (يظهر بالموقع)",c.dev_name,"")+fld("dt","حساب تيليجرام المبرمج (رابط أو @اسم)",c.dev_tg,"@name",1)+fld("dl","رابط شعار المبرمج (صورة، اختياري)",c.dev_logo,"https://...",1)+
    '<button id="cs" style="width:100%">حفظ</button><button class="gray" id="cx" style="width:100%;margin-top:8px">رجوع للقيم الافتراضية</button><div class="muted" style="margin-top:8px">فاضي = القيمة الافتراضية. التغيير بيبين عند الزبائن بأول فتحة جديدة.</div></div>';
   const save=async o=>{ const {error}=await sb.from("settings").upsert({key:"site_config",value:JSON.stringify(o)}); if(error) return fail(error); alert("تم الحفظ"); cfgView(); };
-  $("cs").onclick=()=>save({main:$("c1").value,main2:$("c2").value,wa_main:$("w1").value.replace(/\D/g,""),wa_second:$("w2").value.replace(/\D/g,""),wa_channel:$("wc").value.trim(),tg_channel:$("tg").value.trim(),ig:$("ig").value.trim(),tg_support:$("ts").value.trim(),dev_name:$("dn").value.trim(),dev_tg:$("dt").value.trim()});
+  $("cs").onclick=()=>save({main:$("c1").value,main2:$("c2").value,wa_main:$("w1").value.replace(/\D/g,""),wa_second:$("w2").value.replace(/\D/g,""),wa_channel:$("wc").value.trim(),tg_channel:$("tg").value.trim(),ig:$("ig").value.trim(),tg_support:$("ts").value.trim(),dev_name:$("dn").value.trim(),dev_tg:$("dt").value.trim(),dev_logo:$("dl").value.trim()});
   $("cx").onclick=()=>{ if(confirm("استرجاع كل القيم الافتراضية؟")) save({}); };
 }
 
@@ -1207,6 +1229,38 @@ function wire(l){
 }
 const prev=render; render=async function(){ if(tabName==="tree") return treeView(); return prev.apply(this,arguments); };
 if(tabName==="cats"||tabName==="products") tabName="tree";
+})();
+</script>
+<style id="u0vpcss">
+.u0vp{direction:ltr;display:flex;align-items:center;gap:10px;width:230px;max-width:100%;background:rgba(0,0,0,.3);border-radius:16px;padding:9px 12px}
+.u0vp button{flex:none;width:36px;height:36px;border-radius:50%;border:0;margin:0;padding:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.u0vp .w{flex:1;min-width:0;cursor:pointer}.u0vp .b{position:relative;display:flex;align-items:center;justify-content:space-between;height:22px}
+.u0vp .b i{width:2px;border-radius:2px;background:rgba(255,255,255,.3)}.u0vp .b i.on{background:#fff}
+.u0vp .k{position:absolute;top:50%;left:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#bbb}
+.u0vp .t{display:flex;justify-content:space-between;font-size:10px;color:#fff;opacity:.7;margin-top:2px}
+</style>
+<script id="u0vp">
+/* مشغّل الرسالة الصوتية */
+(function(){
+const P='<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const S='<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+let playing=null;
+const mm=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+window.u0Voice=function(path,getUrl){
+  const d=document.createElement("div"); d.className="u0vp";
+  const secs=+((String(path).match(/-d(\d+)-/)||[])[1]||0);
+  d.innerHTML='<button type="button" aria-label="تشغيل">'+P+'</button><div class="w"><div class="b">'+Array.from({length:34},(_,i)=>'<i style="height:'+(5+((i*7+path.length+i*i)%13))+'px"></i>').join("")+'<span class="k"></span></div><div class="t"><span>00:00</span><span>'+mm(secs)+'</span></div></div>';
+  const btn=d.querySelector("button"), bars=d.querySelectorAll(".b i"), knob=d.querySelector(".k"), tm=d.querySelectorAll(".t span"), a=new Audio(); a.preload="none";
+  const len=()=>isFinite(a.duration)&&a.duration>0?a.duration:secs;
+  const show=()=>{ const l=len(), k=l?Math.min(1,a.currentTime/l):0; knob.style.left=(k*100)+"%"; bars.forEach((x,i)=>x.classList.toggle("on",i/bars.length<k)); tm[0].textContent=mm(a.currentTime); if(l) tm[1].textContent=mm(l); };
+  a.ontimeupdate=show; a.onloadedmetadata=show;
+  a.onplay=()=>btn.innerHTML=S; a.onpause=()=>btn.innerHTML=P;
+  a.onended=()=>{ a.currentTime=0; show(); };
+  const ready=async()=>{ if(!a.src){ const u=await getUrl(path); if(u) a.src=u; } return !!a.src; };
+  btn.onclick=async()=>{ if(!a.paused) return a.pause(); if(!await ready()) return; if(playing&&playing!==a) playing.pause(); playing=a; a.play().catch(()=>{}); };
+  d.querySelector(".w").onclick=e=>{ const l=len(); if(!a.src||!l) return; const r=e.currentTarget.getBoundingClientRect(); a.currentTime=l*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)); show(); };
+  return d;
+};
 })();
 </script>
 </body>

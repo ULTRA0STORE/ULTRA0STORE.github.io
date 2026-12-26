@@ -1,5 +1,5 @@
 // ULTRA STORE - service worker: صفحة جديدة دايماً + إشعارات النظام
-const V = "u0-v104";
+const V = "u0-v108";
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -7,8 +7,17 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET" || !r.url.startsWith(self.location.origin)) return;
+  const keep = res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)).catch(() => {}); } return res; };
+  // الصور: من الذاكرة فوراً وبتتحدّث بالخلفية
+  if (/\.(png|webp|jpe?g|svg|gif)$/i.test(new URL(r.url).pathname)) {
+    const net = fetch(r, { cache: "no-cache" }).then(keep);
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(caches.match(r).then(m => m || net));
+    return;
+  }
+  // الصفحات: دايماً الأحدث، وإذا ما تغيرت ما بتنزل من جديد
   e.respondWith(
-    fetch(r, { cache: "no-store" }).then(res => {
+    fetch(r, { cache: "no-cache" }).then(res => {
       if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)).catch(() => {}); }
       return res;
     }).catch(() => caches.match(r).then(m => m || caches.match("./index.html")))
